@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { portfolioData } from "../data.js";
 import { Reveal } from "./Reveal";
 
@@ -12,28 +13,28 @@ export function AboutSection() {
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-4">
-              <p className="font-mono text-xs font-medium text-blue-600 dark:text-blue-400">
-                01. {about.heading}
-              </p>
-              <h2
-                id="about-heading"
-                className="mt-2 font-display text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 text-balance"
-              >
-                {about.lead}
-              </h2>
-            </div>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
+            {/* Left Bento Card: About Bio & Quick Facts */}
+            <div className="lg:col-span-8 flex flex-col justify-between rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] p-7 sm:p-9">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-widest text-red-600 dark:text-red-500">
+                  01. {about.heading}
+                </p>
+                <h2
+                  id="about-heading"
+                  className="mt-2 font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-zinc-950 dark:text-zinc-50 text-balance"
+                >
+                  {about.lead}
+                </h2>
+                <p className="mt-5 max-w-3xl text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
+                  {about.bio}
+                </p>
+              </div>
 
-            <div className="lg:col-span-8">
-              <p className="max-w-3xl text-base sm:text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">
-                {about.bio}
-              </p>
-
-              <dl className="mt-10 grid grid-cols-1 gap-6 border-t border-zinc-200 dark:border-zinc-800 pt-8 sm:grid-cols-3">
+              <dl className="mt-8 grid grid-cols-1 gap-6 border-t border-zinc-200 dark:border-zinc-800 pt-7 sm:grid-cols-3">
                 {about.quickFacts.map((fact) => (
                   <div key={fact.label}>
-                    <dt className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                    <dt className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                       {fact.label}
                     </dt>
                     <dd className="mt-1.5 text-sm font-medium leading-snug text-zinc-900 dark:text-zinc-100">
@@ -43,6 +44,36 @@ export function AboutSection() {
                 ))}
               </dl>
             </div>
+
+            {/* Right Bento Card: Signature Crimson Statement Panel */}
+            <aside className="lg:col-span-4 flex flex-col justify-between rounded-xl bg-gradient-to-br from-red-600 via-red-700 to-red-950 p-7 sm:p-9 text-white">
+              <div>
+                <span
+                  aria-hidden="true"
+                  className="block font-display text-5xl font-bold leading-none text-white/35"
+                >
+                  &ldquo;
+                </span>
+                <blockquote className="mt-2 text-lg sm:text-xl font-medium leading-relaxed text-white/95">
+                  {about.statementCard.quote}
+                </blockquote>
+                <p className="mt-6 font-sans text-base italic text-white/90">
+                  {about.statementCard.signature}
+                </p>
+                <div className="mt-2 h-px w-20 bg-white/30" aria-hidden="true" />
+              </div>
+
+              <a
+                href={about.statementCard.ctaHref}
+                className="group mt-8 inline-flex items-center justify-between gap-3 border-t border-white/20 pt-5 font-mono text-xs uppercase tracking-wider text-white/90 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm"
+              >
+                <span>{about.statementCard.ctaLabel}</span>
+                <ArrowRight
+                  className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </a>
+            </aside>
           </div>
         </Reveal>
       </div>

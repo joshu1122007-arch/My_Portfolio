@@ -1,3 +1,4 @@
+import { Cpu } from "lucide-react";
 import { portfolioData } from "../data.js";
 import { Reveal } from "./Reveal";
 
@@ -14,12 +15,12 @@ export function ExperienceSection() {
         <Reveal>
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-4">
-              <p className="font-mono text-xs font-medium text-blue-600 dark:text-blue-400">
-                06. {experience.heading}
+              <p className="font-mono text-xs uppercase tracking-widest text-red-600 dark:text-red-500">
+                05. {experience.heading}
               </p>
               <h2
                 id="experience-heading"
-                className="mt-2 font-display text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 text-balance"
+                className="mt-1 font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-zinc-950 dark:text-zinc-50 text-balance"
               >
                 {experience.lead}
               </h2>
@@ -29,24 +30,40 @@ export function ExperienceSection() {
               {experience.items.map((item) => (
                 <article
                   key={item.role}
-                  className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 transition-colors duration-200 hover:border-zinc-300 dark:hover:border-zinc-700"
+                  className="rounded-lg border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] p-6 sm:p-7 transition-colors duration-200 hover:border-red-500/40"
                 >
-                  <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                    <h3 className="font-display text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-                      {item.role}
-                    </h3>
-                    <span className="font-mono text-xs text-blue-600 dark:text-blue-400 whitespace-nowrap shrink-0">
-                      {item.organization}
-                    </span>
+                  <div className="flex items-start gap-4">
+                    <div className="flex shrink-0 items-center gap-3">
+                      <span className="font-display text-xl font-bold tabular-nums text-red-600 dark:text-red-500">
+                        {item.index}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-red-600/50 bg-red-600/10 text-red-600 dark:text-red-400"
+                      >
+                        <Cpu className="h-4 w-4" />
+                      </span>
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                        <h3 className="font-display text-xl font-bold uppercase tracking-wide text-zinc-950 dark:text-zinc-100">
+                          {item.role}
+                        </h3>
+                        <span className="font-mono text-xs uppercase tracking-wider text-red-600 dark:text-red-400 whitespace-nowrap shrink-0">
+                          {item.organization}
+                        </span>
+                      </div>
+
+                      <p className="mt-1 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                        {item.details}
+                      </p>
+
+                      <p className="mt-4 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+                        {item.summary}
+                      </p>
+                    </div>
                   </div>
-
-                  <p className="mt-1.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                    {item.details}
-                  </p>
-
-                  <p className="mt-4 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
-                    {item.summary}
-                  </p>
                 </article>
               ))}
             </div>

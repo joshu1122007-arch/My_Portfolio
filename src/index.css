@@ -2,7 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
@@ -18,10 +18,6 @@
     html {
       scroll-behavior: auto;
     }
-  }
-
-  h1, h2, h3, .font-display {
-    font-family: var(--font-display);
   }
 }
 
@@ -49,14 +45,14 @@
 .hero-grid-bg {
   background-size: 48px 48px;
   background-image:
-    linear-gradient(to right, rgba(161, 161, 170, 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(161, 161, 170, 0.12) 1px, transparent 1px);
+    linear-gradient(to right, rgba(161, 161, 170, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(161, 161, 170, 0.14) 1px, transparent 1px);
 }
 
 .dark .hero-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(63, 63, 70, 0.28) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(63, 63, 70, 0.28) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
 }
 
 [data-reveal] {
@@ -79,4 +75,3 @@
     transition: none;
   }
 }
-

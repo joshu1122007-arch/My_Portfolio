@@ -48,7 +48,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/90 dark:bg-zinc-950/90 backdrop-blur-md"
+      className="sticky top-0 z-40 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/90 dark:bg-[#08080a]/90 backdrop-blur-md"
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Single-line brand wordmark */}
@@ -56,7 +56,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
           href="#top"
           title="Jump to Home (H)"
           aria-keyshortcuts="h"
-          className="font-display text-base sm:text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 whitespace-nowrap shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          className="font-display text-lg sm:text-xl font-bold tracking-wide uppercase text-zinc-900 dark:text-zinc-100 whitespace-nowrap shrink-0 rounded-md transition-colors hover:text-red-600 dark:hover:text-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
         >
           {portfolioData.hero.brandName}
         </a>
@@ -64,7 +64,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
         {/* Zone 2: Concise single-line navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-600 dark:text-zinc-400"
+          className="hidden md:flex items-center gap-7 text-xs font-medium tracking-wider uppercase text-zinc-600 dark:text-zinc-400"
         >
           {portfolioData.navigation.map((item) => {
             const isContact = item.href === "#contact";
@@ -74,7 +74,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
                 href={item.href}
                 title={isContact ? "Jump to Contact (C)" : undefined}
                 aria-keyshortcuts={isContact ? "c" : undefined}
-                className="relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-zinc-900 dark:hover:text-zinc-100 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-blue-600 dark:after:bg-blue-400 after:transition-transform after:duration-150 hover:after:scale-x-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-sm"
+                className="relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-zinc-950 dark:hover:text-zinc-100 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-red-600 dark:after:bg-red-500 after:transition-transform after:duration-150 hover:after:scale-x-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm"
               >
                 {item.label}
               </a>
@@ -96,16 +96,16 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
             aria-label={
               theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
             }
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200 whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200 whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-red-500/50 hover:bg-zinc-100 dark:hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 cursor-pointer"
           >
             {theme === "dark" ? (
               <>
-                <Sun className="h-4 w-4 text-blue-400" aria-hidden="true" />
+                <Sun className="h-4 w-4 text-red-400" aria-hidden="true" />
                 <span>Light</span>
               </>
             ) : (
               <>
-                <Moon className="h-4 w-4 text-blue-600" aria-hidden="true" />
+                <Moon className="h-4 w-4 text-red-600" aria-hidden="true" />
                 <span>Dark</span>
               </>
             )}
@@ -117,7 +117,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            className="inline-flex md:hidden min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 transition-colors duration-150 hover:bg-zinc-100 dark:hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer"
+            className="inline-flex md:hidden min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] text-zinc-700 dark:text-zinc-200 transition-colors duration-150 hover:bg-zinc-100 dark:hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 cursor-pointer"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -133,7 +133,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
         <nav
           id="mobile-navigation"
           aria-label="Mobile navigation"
-          className="md:hidden border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-4 py-3"
+          className="md:hidden border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#08080a] px-4 py-3"
         >
           <ul className="flex flex-col gap-1">
             {portfolioData.navigation.map((item) => (
@@ -141,7 +141,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
                 <a
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-zinc-700 dark:text-zinc-300 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-950 dark:hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  className="flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-zinc-700 dark:text-zinc-300 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-950 dark:hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                 >
                   {item.label}
                 </a>

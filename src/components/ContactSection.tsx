@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { Github, Linkedin, Mail, Phone, Send } from "lucide-react";
+import { ArrowRight, Github, Linkedin, Mail, Phone, Send } from "lucide-react";
 import { portfolioData } from "../data.js";
 import { Reveal } from "./Reveal";
 
@@ -91,23 +91,41 @@ export function ContactSection() {
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-            {/* Left column: Direct contact channels */}
-            <div className="lg:col-span-5">
-              <p className="font-mono text-xs font-medium text-blue-600 dark:text-blue-400">
-                07. {contact.heading}
-              </p>
-              <h2
-                id="contact-heading"
-                className="mt-2 font-display text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 text-balance"
-              >
-                {contact.lead}
-              </h2>
-              <p className="mt-4 text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-                {contact.description}
-              </p>
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
+            {/* Left column: Editorial "LET'S WORK TOGETHER" statement */}
+            <div className="lg:col-span-4 flex flex-col justify-between">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-widest text-red-600 dark:text-red-500">
+                  06. {contact.lead}
+                </p>
+                <h2
+                  id="contact-heading"
+                  className="mt-2 font-display text-4xl sm:text-5xl font-bold uppercase leading-[0.95] tracking-tight text-zinc-950 dark:text-zinc-50 text-balance"
+                >
+                  {contact.heading}
+                </h2>
+                <p className="mt-5 text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  {contact.description}
+                </p>
+              </div>
 
-              <ul className="mt-8 space-y-3" aria-label="Direct contact links">
+              <a
+                href={`mailto:${contact.email}`}
+                className="group mt-8 inline-flex items-center gap-3 font-mono text-xs uppercase tracking-wider text-red-600 dark:text-red-500 transition-colors hover:text-red-500 dark:hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm"
+              >
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-red-600/60 dark:border-red-500/60 transition-transform duration-150 group-hover:translate-x-0.5">
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <span>Open to Internships &amp; Projects</span>
+              </a>
+            </div>
+
+            {/* Middle column: Circular crimson-ringed icon links */}
+            <div className="lg:col-span-4">
+              <ul
+                className="divide-y divide-zinc-200 dark:divide-zinc-800/80 border-y border-zinc-200 dark:border-zinc-800/80"
+                aria-label="Direct contact links"
+              >
                 {contactLinks.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -116,16 +134,16 @@ export function ContactSection() {
                         href={item.href}
                         target={item.external ? "_blank" : undefined}
                         rel={item.external ? "noopener noreferrer" : undefined}
-                        className="group flex min-h-[48px] items-center gap-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 px-4 py-3 transition-colors duration-150 hover:border-blue-500/60 dark:hover:border-blue-400/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                        className="group flex min-h-[64px] items-center gap-4 py-3.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm"
                       >
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-300 transition-colors group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-red-600/50 dark:border-red-500/50 bg-white dark:bg-[#111114] text-red-600 dark:text-red-400 transition-colors group-hover:bg-red-600 group-hover:text-white group-hover:border-red-600">
                           <Icon className="h-4 w-4" aria-hidden="true" />
                         </span>
                         <span className="min-w-0">
-                          <span className="block font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                          <span className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                             {item.label}
                           </span>
-                          <span className="block truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                          <span className="block truncate text-sm font-medium text-zinc-900 dark:text-zinc-100 transition-colors group-hover:text-red-600 dark:group-hover:text-red-400">
                             {item.value}
                           </span>
                         </span>
@@ -137,28 +155,28 @@ export function ContactSection() {
             </div>
 
             {/* Right column: Mailto contact form */}
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-4">
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 sm:p-8"
+                className="rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] p-6"
               >
-                <h3 className="font-display text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+                <h3 className="font-display text-xl font-bold uppercase tracking-wide text-zinc-950 dark:text-zinc-100">
                   Send a message
                 </h3>
-                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                  Submitting opens your default email client addressed to{" "}
-                  <span className="font-mono text-xs text-zinc-800 dark:text-zinc-200">
+                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                  Opens your email client addressed to{" "}
+                  <span className="font-mono text-zinc-900 dark:text-zinc-200">
                     {contact.email}
                   </span>
                   .
                 </p>
 
-                <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="mt-5 space-y-3.5">
                   <div>
                     <label
                       htmlFor="contact-name"
-                      className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                      className="block font-mono text-[11px] uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
                     >
                       Name
                     </label>
@@ -173,14 +191,14 @@ export function ContactSection() {
                         if (errorMessage) setErrorMessage(null);
                       }}
                       placeholder="Your name"
-                      className="mt-1.5 block w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                      className="mt-1 block w-full rounded-md border border-zinc-300 dark:border-zinc-800 bg-zinc-50 dark:bg-[#08080a] px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="contact-email"
-                      className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                      className="block font-mono text-[11px] uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
                     >
                       Email
                     </label>
@@ -195,49 +213,49 @@ export function ContactSection() {
                         if (errorMessage) setErrorMessage(null);
                       }}
                       placeholder="you@example.com"
-                      className="mt-1.5 block w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                      className="mt-1 block w-full rounded-md border border-zinc-300 dark:border-zinc-800 bg-zinc-50 dark:bg-[#08080a] px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30"
                     />
                   </div>
-                </div>
 
-                <div className="mt-4">
-                  <label
-                    htmlFor="contact-subject"
-                    className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
-                  >
-                    Subject
-                  </label>
-                  <input
-                    id="contact-subject"
-                    name="subject"
-                    type="text"
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
-                    placeholder="Internship opportunity / Project collaboration"
-                    className="mt-1.5 block w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
-                  />
-                </div>
+                  <div>
+                    <label
+                      htmlFor="contact-subject"
+                      className="block font-mono text-[11px] uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
+                    >
+                      Subject
+                    </label>
+                    <input
+                      id="contact-subject"
+                      name="subject"
+                      type="text"
+                      value={subject}
+                      onChange={(e) => setSubject(e.target.value)}
+                      placeholder="Internship / Collaboration"
+                      className="mt-1 block w-full rounded-md border border-zinc-300 dark:border-zinc-800 bg-zinc-50 dark:bg-[#08080a] px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30"
+                    />
+                  </div>
 
-                <div className="mt-4">
-                  <label
-                    htmlFor="contact-message"
-                    className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
-                  >
-                    Message
-                  </label>
-                  <textarea
-                    id="contact-message"
-                    name="message"
-                    rows={4}
-                    required
-                    value={message}
-                    onChange={(e) => {
-                      setMessage(e.target.value);
-                      if (errorMessage) setErrorMessage(null);
-                    }}
-                    placeholder="Write your message..."
-                    className="mt-1.5 block w-full resize-y rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
-                  />
+                  <div>
+                    <label
+                      htmlFor="contact-message"
+                      className="block font-mono text-[11px] uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
+                    >
+                      Message
+                    </label>
+                    <textarea
+                      id="contact-message"
+                      name="message"
+                      rows={3}
+                      required
+                      value={message}
+                      onChange={(e) => {
+                        setMessage(e.target.value);
+                        if (errorMessage) setErrorMessage(null);
+                      }}
+                      placeholder="Write your message..."
+                      className="mt-1 block w-full resize-y rounded-md border border-zinc-300 dark:border-zinc-800 bg-zinc-50 dark:bg-[#08080a] px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30"
+                    />
+                  </div>
                 </div>
 
                 {errorMessage && (
@@ -255,21 +273,21 @@ export function ContactSection() {
                     aria-live="polite"
                     className="mt-3 text-xs text-zinc-600 dark:text-zinc-400"
                   >
-                    Your email client should open shortly. If not,{" "}
+                    Email client opening.{" "}
                     <a
                       href={mailtoHref}
-                      className="font-medium text-blue-600 dark:text-blue-400 underline underline-offset-2"
+                      className="font-medium text-red-600 dark:text-red-400 underline underline-offset-2"
                     >
-                      click here to open the draft
+                      Open draft manually
                     </a>
                     .
                   </p>
                 )}
 
-                <div className="mt-6">
+                <div className="mt-5">
                   <button
                     type="submit"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-red-600 px-4 py-2.5 text-sm font-medium text-white whitespace-nowrap transition-colors duration-150 hover:bg-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 cursor-pointer"
                   >
                     <Send className="h-4 w-4" aria-hidden="true" />
                     <span>Open Email Draft</span>

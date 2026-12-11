@@ -5,28 +5,43 @@
 
 export const portfolioData = {
   navigation: [
+    { label: "Projects", href: "#projects" },
     { label: "About", href: "#about" },
     { label: "Skills", href: "#skills" },
-    { label: "Projects", href: "#projects" },
     { label: "Education", href: "#education" },
     { label: "Contact", href: "#contact" },
   ],
 
   hero: {
     brandName: "Anthony Joshua L",
-    kicker: "B.Tech CSE (AI & ML) · REVA University",
+    masthead: "PORTFOLIO",
+    greeting: "Hello, I'm",
     name: "Anthony Joshua L",
+    roleLine: "CSE (AI & ML) Student · REVA University",
+    kickerLeft: "CSE (AI & ML) · Software & AI",
+    kickerRight: "Bengaluru, India",
     tagline: "CSE (AI & ML) student building practical, human-centered tech.",
     intro:
       "Computer Science Engineering student specializing in AI and ML, with a strong interest in software development and problem-solving. Seeking internship and entry-level opportunities in software engineering and AI/ML.",
     primaryCta: { label: "View Projects", href: "#projects" },
     secondaryCta: { label: "Contact Me", href: "#contact" },
     resumeCta: { label: "Download Resume", href: "/resume.pdf" },
+    highlights: [
+      { value: "2029", label: "Expected B.Tech" },
+      { value: "36 hrs", label: "HackVerse Prototype" },
+      { value: "02", label: "Featured Builds" },
+    ],
+    portrait: {
+      src: "/assets/aistudio/My_pic_01ff665f.jpg",
+      alt: "Portrait of Anthony Joshua L",
+      captionLeft: "AI & ML · Software",
+      captionRight: "Class of 2029",
+    },
     visualCard: {
-      topLeft: "AI & ML Systems",
-      topRight: "Bengaluru, India",
-      bottomLeft: "Python · DSA · Data Analysis",
-      bottomRight: "Class of 2029",
+      topLeft: "AI & ML · Software",
+      topRight: "Class of 2029",
+      bottomLeft: "Python · React · PostgreSQL",
+      bottomRight: "REVA University",
     },
   },
 
@@ -48,6 +63,13 @@ export const portfolioData = {
         value: "Based in Bengaluru, India",
       },
     ],
+    statementCard: {
+      quote:
+        "Good engineering is not just how software looks, but how reliably it solves real human problems.",
+      signature: "Anthony Joshua L",
+      ctaLabel: "Let's build something great together.",
+      ctaHref: "#contact",
+    },
   },
 
   skills: {
@@ -82,32 +104,87 @@ export const portfolioData = {
   },
 
   projects: {
-    heading: "Projects",
+    heading: "Selected Projects",
     lead: "Featured Work",
+    githubAllLabel: "View GitHub",
+    githubAllUrl: "https://github.com/joshu1122007-arch",
     items: [
       {
+        id: "blogdex",
+        index: "01",
+        subtitle: "Full-Stack Social Blogging · React & Supabase",
+        title: "BlogDex: Full-Stack Social Blogging Platform",
+        context: "Full-Stack Web Application · React.js, Supabase & PostgreSQL",
+        summary:
+          "A full-stack social blogging platform combining content creation, social networking, and community interaction—featuring real-time updates, multilingual post translation, personalized feeds, and database-level security.",
+        highlights: [
+          "Built with React.js, React Router, and Supabase for authentication, file storage, real-time notifications, and For You / Following feeds",
+          "Added multilingual post translation across 80+ languages using the MyMemory Translation API alongside search, bookmark collections, and user profiles",
+          "Structured PostgreSQL tables with Row Level Security (RLS) policies, database triggers, and an admin moderation dashboard",
+        ],
+        tags: ["React.js", "Supabase", "PostgreSQL", "JavaScript", "Vercel"],
+        githubUrl: "https://github.com/joshu1122007-arch/BlogDex",
+        demoUrl: "https://blog-dex.vercel.app/",
+        previewType: "blogdex",
+        screenshots: [
+          {
+            src: "/assets/aistudio/Screenshot_2026-12-11_090955_0dce03ad.png",
+            alt: "BlogDex welcome and registration screens powered by Supabase Auth",
+            caption: "Authentication & Onboarding — Secure sign-up and login backed by Supabase Auth",
+          },
+          {
+            src: "/assets/aistudio/Screenshot_2026-12-11_091613_083fa6f4.png",
+            alt: "BlogDex home feed with For You and Following tabs, search bar, and Trending Topics sidebar",
+            caption: "Home Feed & Discovery — For You / Following streams, search, and trending topics",
+          },
+          {
+            src: "/assets/aistudio/Screenshot_2026-12-11_091604_d882d882.png",
+            alt: "BlogDex inline multilingual translation converting an English post into Japanese via MyMemory API",
+            caption: "Multilingual Translation — Real-time post translation across 80+ languages via MyMemory API",
+          },
+          {
+            src: "/assets/aistudio/Screenshot_2026-12-11_092139_fe2e609a.png",
+            alt: "BlogDex Share a thought post composer modal with image attachment support",
+            caption: "Post Composer — Create text posts with optional image uploads",
+          },
+        ],
+      },
+      {
         id: "lifeline",
+        index: "02",
+        subtitle: "Hackathon Team Project · HackVerse 2.0",
         title: "Lifeline: AI-Driven Healthcare Management Platform",
         context:
           "HackVerse 2.0 (MAHE), a 36-hour hackathon at MIT Bengaluru · Team C-JAM · REVA University",
         summary:
-          "Healthcare technology concept designed to make patient information accessible and connected across healthcare facilities, solving fragmented medical records and patients' dependence on physical reports when visiting different hospitals.",
+          "A 36-hour team hackathon project built with Team C-JAM at HackVerse 2.0 (MIT Bengaluru) to make patient information accessible and connected across healthcare facilities, solving fragmented medical records and reliance on physical reports. Repositories are hosted on teammates' GitHub accounts.",
         highlights: [
           "Designed around secure access for authorized healthcare professionals to view relevant patient information across facilities",
           "Used IBM Bob for idea exploration, coding assistance, debugging and testing",
-          "Built and refined with teammates in 36 hours through rapid prototyping and teamwork",
+          "Built and refined collaboratively with teammates in 36 hours through rapid prototyping",
         ],
-        tags: ["Healthcare", "AI", "Hackathon", "Python"],
-        // Leave as "#" for placeholder, or set to "" to hide the button
-        githubUrl: "#",
-        demoUrl: "#",
+        tags: ["Healthcare", "AI", "Hackathon", "Team Project", "Python"],
+        githubRepos: [
+          {
+            label: "Frontend Repo",
+            url: "https://github.com/meghababu153-sudo/Lifeline-front",
+          },
+          {
+            label: "Backend Repo",
+            url: "https://github.com/Chaitanya2107-glitch/lifeline-backend",
+          },
+        ],
+        demoUrl: "",
+        previewType: "lifeline",
       },
     ],
     comingSoon: {
+      index: "03",
+      subtitle: "In Progress · AI & Software",
       title: "More projects coming soon",
       description:
         "Currently exploring new builds in artificial intelligence, machine learning, and software engineering.",
-      note: "Next up · Python, Data Analysis & ML experiments",
+      note: "Python · Data Analysis · ML Experiments",
     },
   },
 
@@ -160,6 +237,7 @@ export const portfolioData = {
     lead: "Hackathons & Collaboration",
     items: [
       {
+        index: "01",
         role: "Participant, HackVerse 2.0 (MAHE)",
         organization: "MIT Bengaluru",
         details: "36-hour hackathon · Team C-JAM",
@@ -170,7 +248,7 @@ export const portfolioData = {
   },
 
   contact: {
-    heading: "Contact",
+    heading: "Let's Work Together",
     lead: "Get in Touch",
     description:
       "Open to internships, collaborative projects, and entry-level opportunities in software engineering and AI/ML.",
