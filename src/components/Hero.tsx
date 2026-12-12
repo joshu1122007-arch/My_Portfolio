@@ -1,9 +1,61 @@
 import { type PointerEvent, useEffect, useState } from "react";
-import { ArrowRight, Download, Mail } from "lucide-react";
+import { ArrowRight, Download, FileText, Mail } from "lucide-react";
 import { portfolioData } from "../data.js";
+import { handleMagneticMove, resetMagneticMove } from "../lib/motion";
 import { handleRouteClick } from "../lib/router";
 
-export function Hero() {
+function AnimatedCounter({ value }: { value: string }) {
+  const [display, setDisplay] = useState(value);
+
+  useEffect(() => {
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const match = value.match(/^(\D*)(\d+)(.*)$/);
+    if (reduced || !match) {
+      setDisplay(value);
+      return;
+    }
+
+    const prefix = match[1];
+    const numStr = match[2];
+    const suffix = match[3];
+    const target = Number.parseInt(numStr, 10);
+    const padLength = numStr.startsWith("0") ? numStr.length : 0;
+    const startVal = target > 1900 ? target - 45 : 0;
+
+    let rafId = 0;
+    const duration = 850;
+    const startTime = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const current = Math.round(startVal + (target - startVal) * eased);
+      const formatted = padLength
+        ? String(current).padStart(padLength, "0")
+        : String(current);
+      setDisplay(`${prefix}${formatted}${suffix}`);
+      if (t < 1) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [value]);
+
+  return <>{display}</>;
+}
+
+interface HeroProps {
+  onOpenResume?: () => void;
+}
+
+export function Hero({ onOpenResume }: HeroProps) {
   const { hero } = portfolioData;
   const [imgError, setImgError] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, mx: 50, my: 50 });
@@ -96,9 +148,10 @@ export function Hero() {
 
         {/* Bold condensed crimson masthead with subtle depth parallax */}
         <div
-          className="pt-5 sm:pt-6 will-change-transform"
+          className="pt-5 sm:pt-6 will-change-transform hero-stagger"
           style={{
             transform: `translate3d(0, ${scrollOffset * 0.05}px, 0)`,
+            animationDelay: "40ms",
           }}
         >
           <p
@@ -113,30 +166,45 @@ export function Hero() {
         <div className="mt-6 sm:mt-8 grid grid-cols-1 items-end gap-10 md:grid-cols-12 md:gap-8">
           {/* Left Column: Greeting, Condensed Name, Role, Intro & CTAs */}
           <div className="md:col-span-7 lg:col-span-5">
-            <p className="font-sans text-base sm:text-lg italic text-zinc-700 dark:text-zinc-300">
+            <p
+              style={{ animationDelay: "90ms" }}
+              className="hero-stagger font-sans text-base sm:text-lg italic text-zinc-700 dark:text-zinc-300"
+            >
               {hero.greeting}
             </p>
 
             <h1
               id="hero-heading"
-              className="mt-1.5 font-display text-[clamp(2.9rem,5.4vw,4.6rem)] font-bold uppercase leading-[0.94] tracking-tight text-zinc-950 dark:text-zinc-50 text-balance"
+              style={{ animationDelay: "140ms" }}
+              className="hero-stagger mt-1.5 font-display text-[clamp(2.9rem,5.4vw,4.6rem)] font-bold uppercase leading-[0.94] tracking-tight text-zinc-950 dark:text-zinc-50 text-balance"
             >
               {hero.name}
             </h1>
 
-            <p className="mt-3 font-mono text-xs sm:text-sm uppercase tracking-wider text-red-600 dark:text-red-500 font-medium">
+            <p
+              style={{ animationDelay: "190ms" }}
+              className="hero-stagger mt-3 font-mono text-xs sm:text-sm uppercase tracking-wider text-red-600 dark:text-red-500 font-medium"
+            >
               {hero.roleLine}
             </p>
 
-            <p className="mt-4 max-w-lg text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+            <p
+              style={{ animationDelay: "240ms" }}
+              className="hero-stagger mt-4 max-w-lg text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-400"
+            >
               {hero.intro}
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div
+              style={{ animationDelay: "290ms" }}
+              className="hero-stagger mt-7 flex flex-wrap items-center gap-3"
+            >
               <a
                 href={hero.primaryCta.href}
                 onClick={handleRouteClick(hero.primaryCta.href)}
-                className="group inline-flex min-h-[44px] items-center gap-2 rounded-md bg-red-600 px-5 py-2.5 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-all duration-150 hover:bg-red-500 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:focus-visible:ring-offset-[#08080a]"
+                onPointerMove={(e) => handleMagneticMove(e, 4.5)}
+                onPointerLeave={resetMagneticMove}
+                className="group inline-flex min-h-[44px] items-center gap-2 rounded-md bg-red-600 px-5 py-2.5 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-red-500 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:focus-visible:ring-offset-[#08080a]"
               >
                 <span>{hero.primaryCta.label}</span>
                 <ArrowRight
@@ -148,25 +216,45 @@ export function Hero() {
               <a
                 href={hero.secondaryCta.href}
                 onClick={handleRouteClick(hero.secondaryCta.href)}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-zinc-300 dark:border-zinc-800 bg-white dark:bg-[#111114] px-5 py-2.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 whitespace-nowrap shrink-0 transition-all duration-150 hover:border-red-500/50 hover:bg-zinc-100 dark:hover:bg-zinc-900 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                onPointerMove={(e) => handleMagneticMove(e, 3.5)}
+                onPointerLeave={resetMagneticMove}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-zinc-300 dark:border-zinc-800 bg-white dark:bg-[#111114] px-5 py-2.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 whitespace-nowrap shrink-0 transition-[transform,border-color,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-red-500/50 hover:bg-zinc-100 dark:hover:bg-zinc-900 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
               >
                 <Mail className="h-4 w-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                 <span>{hero.secondaryCta.label}</span>
               </a>
 
-              <a
-                href={hero.resumeCta.href}
-                download="Anthony_Joshua_L_Resume.pdf"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-zinc-300 dark:border-zinc-800 bg-transparent px-4 py-2.5 text-sm font-medium text-zinc-700 dark:text-zinc-300 whitespace-nowrap shrink-0 transition-all duration-150 hover:border-red-500/60 hover:text-red-600 dark:hover:text-red-400 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                <span>{hero.resumeCta.label}</span>
-              </a>
+              {onOpenResume ? (
+                <button
+                  type="button"
+                  onClick={onOpenResume}
+                  onPointerMove={(e) => handleMagneticMove(e, 3.5)}
+                  onPointerLeave={resetMagneticMove}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-zinc-300 dark:border-zinc-800 bg-transparent px-4 py-2.5 text-sm font-medium text-zinc-700 dark:text-zinc-300 whitespace-nowrap shrink-0 transition-[transform,border-color,color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-red-500/60 hover:text-red-600 dark:hover:text-red-400 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 cursor-pointer"
+                >
+                  <FileText className="h-4 w-4" aria-hidden="true" />
+                  <span>Preview Resume</span>
+                </button>
+              ) : (
+                <a
+                  href={hero.resumeCta.href}
+                  download="Anthony_Joshua_L_Resume.pdf"
+                  onPointerMove={(e) => handleMagneticMove(e, 3.5)}
+                  onPointerLeave={resetMagneticMove}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-zinc-300 dark:border-zinc-800 bg-transparent px-4 py-2.5 text-sm font-medium text-zinc-700 dark:text-zinc-300 whitespace-nowrap shrink-0 transition-[transform,border-color,color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-red-500/60 hover:text-red-600 dark:hover:text-red-400 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  <span>{hero.resumeCta.label}</span>
+                </a>
+              )}
             </div>
           </div>
 
           {/* Center Column: Interactive 3D-Tilt Editorial Portrait Frame */}
-          <div className="md:col-span-5 lg:col-span-4">
+          <div
+            style={{ animationDelay: "180ms" }}
+            className="hero-stagger md:col-span-5 lg:col-span-4"
+          >
             <div
               onPointerMove={handlePortraitMove}
               onPointerLeave={resetPortraitTilt}
@@ -221,7 +309,10 @@ export function Hero() {
           </div>
 
           {/* Right Column: Tagline callout & 3 interactive highlight links */}
-          <div className="md:col-span-12 lg:col-span-3 flex flex-col justify-between gap-7">
+          <div
+            style={{ animationDelay: "260ms" }}
+            className="hero-stagger md:col-span-12 lg:col-span-3 flex flex-col justify-between gap-7"
+          >
             <div className="flex items-start gap-3">
               <span
                 aria-hidden="true"
@@ -248,7 +339,7 @@ export function Hero() {
                     {item.label}
                   </span>
                   <span className="inline-flex items-baseline gap-1.5 font-display text-3xl font-bold leading-none tabular-nums text-red-600 dark:text-red-500 transition-transform duration-150 group-hover:-translate-x-0.5">
-                    <span>{item.value}</span>
+                    <AnimatedCounter value={item.value} />
                   </span>
                 </a>
               ))}

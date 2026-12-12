@@ -60,7 +60,7 @@ export const portfolioData = {
   about: {
     heading: "About",
     lead: "Background & Engineering Approach",
-    bio: "I am a Computer Science and Engineering (AI & ML) undergraduate at REVA University, Bengaluru, focused on building practical software solutions and strengthening my foundations in algorithms, Python, and data analysis. I enjoy rapid prototyping and collaborative problem-solving—most recently working with my team in a 36-hour hackathon to build a connected healthcare platform from concept to working prototype.",
+    bio: "I am a Computer Science and Engineering (AI & ML) undergraduate at REVA University, Bengaluru, focused on building practical software solutions and strengthening my foundations in algorithms, Python, and data analysis. I enjoy rapid prototyping and collaborative problem-solving—most recently working with my team in a 36-hour hackathon to build a connected healthcare platform from concept to working prototype. Beyond engineering, I also explore filmmaking, cinematography, and photography—studying how framing, movement, and perspective tell stories visually.",
     quickFacts: [
       {
         label: "Degree",
@@ -82,6 +82,29 @@ export const portfolioData = {
       ctaLabel: "Let's build something great together.",
       ctaHref: "/contact",
     },
+    currentlyExploring: [
+      {
+        index: "01",
+        area: "Algorithms & Python",
+        status: "Active Practice",
+        detail:
+          "Applying recursion, trees, graphs, and time-complexity trade-offs in Python problem-solving.",
+      },
+      {
+        index: "02",
+        area: "Applied AI & ML",
+        status: "Coursework & Labs",
+        detail:
+          "Building data analysis, visualization, and machine learning foundations at REVA University.",
+      },
+      {
+        index: "03",
+        area: "Full-Stack Architecture",
+        status: "Production Builds",
+        detail:
+          "Structuring PostgreSQL schemas, Row-Level Security boundaries, and responsive React interfaces.",
+      },
+    ],
   },
 
   skills: {
@@ -171,6 +194,40 @@ export const portfolioData = {
             caption: "Post Composer — Create text posts with optional image uploads",
           },
         ],
+        architecture: [
+          {
+            step: "01",
+            layer: "Client Interface",
+            tech: "React.js · React Router",
+            role: "Feeds, Search, Composer & Translation UI",
+            detail:
+              "Manages client-side routing across For You / Following feeds, real-time notifications, bookmark state, and optimistic UI updates.",
+          },
+          {
+            step: "02",
+            layer: "Auth & Policy Gate",
+            tech: "Supabase Auth · RLS",
+            role: "Session Verification & Row-Level Security",
+            detail:
+              "Enforces database-level ownership policies so users can only mutate their own posts, profiles, and bookmarks while protecting admin moderation routes.",
+          },
+          {
+            step: "03",
+            layer: "Data & Media Layer",
+            tech: "PostgreSQL · Triggers · Storage",
+            role: "Relational Persistence & Image Buckets",
+            detail:
+              "Stores normalized posts, comments, tags, and moderation events alongside trigger-driven counters and cloud image attachments.",
+          },
+          {
+            step: "04",
+            layer: "Translation Bridge",
+            tech: "MyMemory Translation API",
+            role: "Inline 80+ Language Post Translation",
+            detail:
+              "Translates community posts on demand into 80+ target languages directly inside the feed card without leaving the reading context.",
+          },
+        ],
       },
       {
         id: "lifeline",
@@ -200,6 +257,40 @@ export const portfolioData = {
         ],
         demoUrl: "",
         previewType: "lifeline",
+        architecture: [
+          {
+            step: "01",
+            layer: "Clinical Portal UI",
+            tech: "Lifeline-front",
+            role: "Facility Access & Patient Lookup Flow",
+            detail:
+              "Built during the 36-hour HackVerse 2.0 sprint to give authorized clinicians a unified view of patient records across participating facilities.",
+          },
+          {
+            step: "02",
+            layer: "Service & Access API",
+            tech: "lifeline-backend · Python",
+            role: "Cross-Facility Record Routing & Auth Checks",
+            detail:
+              "Validates authorized medical personnel requests and coordinates structured patient record retrieval without relying on physical paper reports.",
+          },
+          {
+            step: "03",
+            layer: "Shared Record Index",
+            tech: "Structured Medical Schema",
+            role: "Connected Patient History & Reports",
+            detail:
+              "Consolidates fragmented clinical records into a consistent format accessible across hospital boundaries during critical care.",
+          },
+          {
+            step: "04",
+            layer: "AI-Assisted Iteration",
+            tech: "IBM Bob Workflow",
+            role: "Rapid Prototyping, Debugging & Test Validation",
+            detail:
+              "Accelerated Team C-JAM's hackathon execution by supporting API integration checks, edge-case debugging, and feature validation under tight time constraints.",
+          },
+        ],
       },
     ],
     comingSoon: {
@@ -245,11 +336,27 @@ export const portfolioData = {
 
   certifications: {
     heading: "Certifications",
-    lead: "Verified Coursework",
+    lead: "Verified Coursework & Credentials",
     items: [
       {
-        title: "Complete Data Structures and Algorithms Course in Python",
+        title: "The Complete Data Structures and Algorithms Course in Python",
         issuer: "Udemy",
+        date: "Nov 18, 2026",
+        meta: "46.5 total hours · Instructor: Elshad Karimov",
+        certificateId: "UC-5d97c69e-d7b5-4933-92a8-06fe00bbcd3c",
+        verifyUrl: "https://ude.my/UC-5d97c69e-d7b5-4933-92a8-06fe00bbcd3c",
+        previewImageUrl: "/assets/aistudio/Anthony_Joshua_Udemy_Certificate.png",
+        fileUrl: "/assets/aistudio/Anthony_Joshua_Udemy_Certificate_66766df4.pdf",
+        fileType: "pdf",
+      },
+      {
+        title: "HackVerse 2.0 — Certificate of Participation",
+        issuer: "HackVerse 2.0",
+        date: "8th–10th August",
+        meta: "MAHE · MIT Bengaluru · In collaboration with IBM, Celonis & 1M1B",
+        previewImageUrl: "/assets/aistudio/IBM_Hackverse_Certificate_a380f3f6.jpg",
+        fileUrl: "/assets/aistudio/IBM_Hackverse_Certificate_a380f3f6.jpg",
+        fileType: "image",
       },
       {
         title: "Data Analysis Using Python",
@@ -270,11 +377,157 @@ export const portfolioData = {
         index: "01",
         role: "Participant, HackVerse 2.0 (MAHE)",
         organization: "MIT Bengaluru",
-        details: "36-hour hackathon · Team C-JAM",
+        details: "8th–10th August · 36-hour hackathon · Team C-JAM",
         summary:
-          "Collaborated with teammates from REVA University to conceptualize, prototype, and refine Lifeline, an AI-driven healthcare management platform.",
+          "Collaborated with teammates from REVA University at Manipal Institute of Technology, Bengaluru (in collaboration with IBM, Celonis, 1M1B, and MITB ACM SIG-Soft) to conceptualize, prototype, and refine Lifeline, an AI-driven healthcare management platform.",
+        certificateUrl: "/assets/aistudio/IBM_Hackverse_Certificate_a380f3f6.jpg",
+        certificateAlt:
+          "Certificate of Participation awarded to Anthony Joshua L for HackVerse 2.0 at MIT Bengaluru in collaboration with IBM, Celonis, and 1M1B",
       },
     ],
+  },
+
+  beyondTheCode: {
+    kicker: "Beyond the Code",
+    headline: "Beyond the Code.",
+    subheadline: "Behind the Frame.",
+    tagline:
+      "Technology builds the way I think. Filmmaking shapes the way I see.",
+    subtitle:
+      "A creative interest in cinematography, photography, film direction and the art of visual storytelling.",
+    narrative:
+      "I find myself equally drawn to the technical and artistic sides of filmmaking. Cinematography, photography, and visual storytelling have become important creative pursuits alongside my work in software—from experimenting with camera angles, composition, and foreground-to-background depth to studying camera operation, movement, gimbal stabilization, and continuity. My curiosity goes beyond capturing an interesting frame to understanding why a shot works, what it communicates emotionally, and how visual choices serve a story—shaping a long-term ambition to grow into a skilled filmmaker and director.",
+    summaryFacts: [
+      {
+        label: "Creative Focus",
+        value: "Cinematography, Photography & Film Direction",
+      },
+      {
+        label: "Visual Craft",
+        value: "Framing, Camera Angles & Layered Depth",
+      },
+      {
+        label: "Long-Term Ambition",
+        value: "Technical & Creative Direction",
+      },
+    ],
+    explorations: [
+      {
+        id: "composition",
+        index: "01",
+        lensSpec: "35mm f/1.8",
+        title: "Composition, Angles & Depth",
+        summary:
+          "Exploring how deliberate framing, unconventional camera perspectives, and foreground, middle-ground, and background layering add visual depth and transform ordinary scenes.",
+        focusPoints: [
+          "Camera composition & framing",
+          "Foreground, middle-ground & background layering",
+          "Unconventional angles & visual depth",
+        ],
+      },
+      {
+        id: "motion",
+        index: "02",
+        lensSpec: "24mm f/2.8",
+        title: "Camera Operation & Motion",
+        summary:
+          "Studying how camera placement, positioning, controlled tracking movements, and stabilization or gimbal techniques shape scene pacing and physical perspective.",
+        focusPoints: [
+          "Camera operation & positioning",
+          "Camera movements & tracking",
+          "Stabilization & gimbal techniques",
+        ],
+      },
+      {
+        id: "storytelling",
+        index: "03",
+        lensSpec: "50mm f/1.4",
+        title: "Candid & Visual Storytelling",
+        summary:
+          "Looking past surface visuals to understand why a specific frame works, what emotion it conveys, and how candid observation and shot planning keep a story grounded.",
+        focusPoints: [
+          "Candid photography",
+          "Shot planning & visual continuity",
+          "Intentional visual storytelling",
+        ],
+      },
+      {
+        id: "direction",
+        index: "04",
+        lensSpec: "85mm f/1.8",
+        title: "Post-Production & Film Direction",
+        summary:
+          "Building an end-to-end understanding of filmmaking across video editing, post-production rhythm, and the technical and creative decisions behind film direction.",
+        focusPoints: [
+          "Video editing & post-production",
+          "Cut rhythm & scene continuity",
+          "Film direction craft",
+        ],
+      },
+    ],
+    storyboard: {
+      title: "Sample Shot Planning Breakdown",
+      sequenceName: "Sequence 01 · Morning Departure",
+      totalDuration: "18s",
+      shots: [
+        {
+          id: "shot-01",
+          index: "01",
+          shortLabel: "Establishing",
+          shotType: "Wide Establishing Frame",
+          lensSpec: "24mm f/2.8",
+          movement: "Locked Tripod",
+          duration: "4s",
+          timecode: "00:00 – 00:04",
+          widthWeight: 22,
+          intent:
+            "Use architectural doorway edges in the foreground to frame the lit corridor mid-ground and establish spatial scale before movement begins.",
+          continuity: "Natural key light enters from frame-left; ambient stillness holds.",
+        },
+        {
+          id: "shot-02",
+          index: "02",
+          shortLabel: "Tracking",
+          shotType: "Low-Angle Gimbal Push",
+          lensSpec: "35mm f/1.8",
+          movement: "Gimbal Tracking Arc",
+          duration: "6s",
+          timecode: "00:04 – 00:10",
+          widthWeight: 34,
+          intent:
+            "Follow at waist height with subtle forward momentum, anchoring the subject on the left third while background depth glides smoothly past.",
+          continuity: "Matches screen-right travel vector from Shot 01 on the cut.",
+        },
+        {
+          id: "shot-03",
+          index: "03",
+          shortLabel: "Detail Cut",
+          shotType: "Shallow Focus Cutaway",
+          lensSpec: "50mm f/1.4",
+          movement: "Controlled Handheld",
+          duration: "3s",
+          timecode: "00:10 – 00:13",
+          widthWeight: 18,
+          intent:
+            "Isolate a candid hand gesture and window highlight at wide aperture, compressing pacing and creating an emotional beat between wide moves.",
+          continuity: "Audio tail bridges cleanly across the cut into the final beat.",
+        },
+        {
+          id: "shot-04",
+          index: "04",
+          shortLabel: "Silhouette",
+          shotType: "Telephoto Exit Frame",
+          lensSpec: "85mm f/1.8",
+          movement: "Static Hold",
+          duration: "5s",
+          timecode: "00:13 – 00:18",
+          widthWeight: 26,
+          intent:
+            "Compress background layers at 85mm and hold the empty corridor for two full beats after exit so the scene resolves with quiet restraint.",
+          continuity: "Preserves frame-left light direction for sequence closure.",
+        },
+      ],
+    },
   },
 
   contact: {

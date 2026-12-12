@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { portfolioData } from "../data.js";
+import { handleSheenPointerMove } from "../lib/motion";
 import { handleRouteClick } from "../lib/router";
 import { Reveal } from "./Reveal";
 
@@ -105,6 +106,8 @@ export function EducationSection({
               <ol className="relative space-y-6 pl-7 sm:pl-9">
                 {education.items.map((item, idx) => {
                   const isActive = idx === activeIndex;
+                  const threshold = (idx + 0.35) / education.items.length;
+                  const reached = spineProgress >= threshold || item.current;
                   return (
                     <li key={item.degree} className="relative">
                       <Reveal variant="right" delayMs={idx * 70}>
@@ -112,14 +115,17 @@ export function EducationSection({
                         <span
                           aria-hidden="true"
                           className={`absolute -left-7 sm:-left-9 top-5 flex h-4 w-4 items-center justify-center rounded-full border bg-zinc-50 dark:bg-[#08080a] transition-colors duration-200 ${
-                            isActive || item.current
+                            isActive || reached
                               ? "border-red-600 dark:border-red-500"
                               : "border-zinc-300 dark:border-zinc-700"
                           }`}
                         >
+                          {(isActive || item.current) && (
+                            <span className="node-ping absolute inset-0 rounded-full border border-red-600/70 dark:border-red-500/70" />
+                          )}
                           <span
                             className={`h-1.5 w-1.5 rounded-full transition-colors duration-200 ${
-                              isActive || item.current
+                              isActive || reached
                                 ? "bg-red-600 dark:bg-red-500"
                                 : "bg-zinc-400 dark:bg-zinc-600"
                             }`}
@@ -130,7 +136,8 @@ export function EducationSection({
                           type="button"
                           aria-expanded={isActive}
                           onClick={() => setActiveIndex(idx)}
-                          className={`w-full rounded-lg border p-5 sm:p-6 text-left transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
+                          onPointerMove={handleSheenPointerMove}
+                          className={`sheen-card w-full rounded-lg border p-5 sm:p-6 text-left transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
                             isActive
                               ? "border-red-600/70 dark:border-red-500/70 bg-white dark:bg-[#141418]"
                               : "border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] hover:border-red-500/40"
@@ -148,7 +155,7 @@ export function EducationSection({
                             {item.institution}
                           </p>
                           {isActive && item.focus && (
-                            <p className="mt-4 border-t border-zinc-200 dark:border-zinc-800 pt-3.5 text-xs sm:text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+                            <p className="frame-settle mt-4 border-t border-zinc-200 dark:border-zinc-800 pt-3.5 text-xs sm:text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
                               {item.focus}
                             </p>
                           )}

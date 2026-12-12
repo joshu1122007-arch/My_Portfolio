@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import { portfolioData } from "../data.js";
 import { handleRouteClick, type RoutePath } from "../lib/router";
 
@@ -7,12 +7,46 @@ interface NavbarProps {
   theme: "dark" | "light";
   onToggleTheme: () => void;
   currentRoute: RoutePath;
+  onOpenCommandPalette?: () => void;
 }
 
-export function Navbar({ theme, onToggleTheme, currentRoute }: NavbarProps) {
+export function Navbar({
+  theme,
+  onToggleTheme,
+  currentRoute,
+  onOpenCommandPalette,
+}: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [hoveredRoute, setHoveredRoute] = useState<string | null>(null);
+  const [indicator, setIndicator] = useState({
+    left: 0,
+    width: 0,
+    visible: false,
+  });
   const headerRef = useRef<HTMLElement | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+
+  useEffect(() => {
+    const updateIndicator = () => {
+      const target = hoveredRoute ?? currentRoute;
+      const el = linkRefs.current[target];
+      if (!el || el.offsetWidth === 0) {
+        setIndicator((prev) => ({ ...prev, visible: false }));
+        return;
+      }
+      setIndicator({
+        left: el.offsetLeft,
+        width: el.offsetWidth,
+        visible: true,
+      });
+    };
+
+    updateIndicator();
+    window.addEventListener("resize", updateIndicator, { passive: true });
+    return () => window.removeEventListener("resize", updateIndicator);
+  }, [currentRoute, hoveredRoute]);
 
   useEffect(() => {
     let rafId = 0;
@@ -107,26 +141,44 @@ export function Navbar({ theme, onToggleTheme, currentRoute }: NavbarProps) {
           {portfolioData.hero.brandName}
         </a>
 
-        {/* Zone 2: Concise single-line navigation links */}
+        {/* Zone 2: Concise single-line navigation links with sliding crimson bar */}
         <nav
+          ref={navRef}
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-xs font-medium tracking-wider uppercase text-zinc-600 dark:text-zinc-400"
+          onMouseLeave={() => setHoveredRoute(null)}
+          className="relative hidden md:flex items-center gap-7 text-xs font-medium tracking-wider uppercase text-zinc-600 dark:text-zinc-400"
         >
+          <span
+            aria-hidden="true"
+            style={{
+              width: `${indicator.width}px`,
+              transform: `translate3d(${indicator.left}px, 0, 0)`,
+            }}
+            className={`pointer-events-none absolute bottom-0 left-0 h-[1.5px] bg-red-600 dark:bg-red-500 transition-[transform,width,opacity] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              indicator.visible ? "opacity-100" : "opacity-0"
+            }`}
+          />
           {portfolioData.navigation.map((item) => {
             const isContact = item.href === "/contact";
             const isActive = currentRoute === item.href;
             return (
               <a
                 key={item.href}
+                ref={(el) => {
+                  linkRefs.current[item.href] = el;
+                }}
                 href={item.href}
                 onClick={handleRouteClick(item.href)}
+                onMouseEnter={() => setHoveredRoute(item.href)}
+                onFocus={() => setHoveredRoute(item.href)}
+                onBlur={() => setHoveredRoute(null)}
                 title={isContact ? "Open Contact Page (C)" : undefined}
                 aria-keyshortcuts={isContact ? "c" : undefined}
                 aria-current={isActive ? "page" : undefined}
-                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:bg-red-600 dark:after:bg-red-500 after:transition-transform after:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm ${
+                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm ${
                   isActive
-                    ? "text-zinc-950 dark:text-zinc-50 after:scale-x-100"
-                    : "hover:text-zinc-950 dark:hover:text-zinc-100 after:scale-x-0 hover:after:scale-x-100"
+                    ? "text-zinc-950 dark:text-zinc-50"
+                    : "hover:text-zinc-950 dark:hover:text-zinc-100"
                 }`}
               >
                 {item.label}
@@ -135,8 +187,22 @@ export function Navbar({ theme, onToggleTheme, currentRoute }: NavbarProps) {
           })}
         </nav>
 
-        {/* Zone 3: Single theme action on desktop + mobile drawer button */}
+        {/* Zone 3: Quick command palette, theme action & mobile drawer */}
         <div className="flex items-center gap-2 shrink-0">
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              title="Quick Command Palette (Ctrl+K / Cmd+K)"
+              aria-label="Open quick command palette"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] px-3 py-2 font-mono text-xs text-zinc-600 dark:text-zinc-300 whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-red-500/50 hover:text-zinc-950 dark:hover:text-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 cursor-pointer"
+            >
+              <Search className="h-3.5 w-3.5 text-red-600 dark:text-red-500" aria-hidden="true" />
+              <span className="hidden sm:inline text-[11px] uppercase tracking-wider">
+                ⌘K
+              </span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onToggleTheme}

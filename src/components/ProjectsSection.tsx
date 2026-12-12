@@ -12,6 +12,11 @@ import {
   X,
 } from "lucide-react";
 import { portfolioData } from "../data.js";
+import {
+  handleMagneticMove,
+  handleSheenPointerMove,
+  resetMagneticMove,
+} from "../lib/motion";
 import { handleRouteClick } from "../lib/router";
 import { Reveal } from "./Reveal";
 
@@ -120,7 +125,10 @@ function ProjectPreviewFrame({
           </div>
 
           <div className="flex flex-col items-center gap-1 px-1">
-            <span className="h-px w-8 bg-red-600" />
+            <div className="relative flex h-3 w-10 items-center justify-center">
+              <span className="h-px w-full bg-red-600/60" />
+              <span className="lifeline-pulse absolute h-1.5 w-1.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.9)]" />
+            </div>
             <span className="font-mono text-[8px] uppercase text-red-400">
               Sync
             </span>
@@ -166,6 +174,7 @@ export function ProjectsSection({
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
     null
   );
+  const [activeArchIndex, setActiveArchIndex] = useState(0);
   const [placeholderNotice, setPlaceholderNotice] = useState<{
     id: string;
     message: string;
@@ -178,6 +187,10 @@ export function ProjectsSection({
 
   const selectedProject =
     projects.items.find((item) => item.id === selectedProjectId) ?? null;
+
+  useEffect(() => {
+    setActiveArchIndex(0);
+  }, [selectedProjectId]);
 
   const filteredProjects =
     activeFilter === "All"
@@ -342,7 +355,10 @@ export function ProjectsSection({
 
             return (
               <Reveal key={project.id} delayMs={idx * 60} className="h-full">
-                <article className="group/card flex h-full flex-col justify-between rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] p-5 sm:p-6 transition-[transform,border-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-red-500/50">
+                <article
+                  onPointerMove={handleSheenPointerMove}
+                  className="sheen-card group/card flex h-full flex-col justify-between rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] p-5 sm:p-6 transition-[transform,border-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-red-500/50"
+                >
                   <div>
                     <ProjectPreviewFrame
                       type={
@@ -458,13 +474,15 @@ export function ProjectsSection({
                                 "Live Demo"
                               )
                             }
+                            onPointerMove={(e) => handleMagneticMove(e, 3.5)}
+                            onPointerLeave={resetMagneticMove}
                             target={demoUrl === "#" ? undefined : "_blank"}
                             rel={
                               demoUrl === "#"
                                 ? undefined
                                 : "noopener noreferrer"
                             }
-                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-red-600 px-3.5 py-2 text-xs font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-red-600 px-3.5 py-2 text-xs font-medium text-white whitespace-nowrap shrink-0 transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                           >
                             <span>Live Demo</span>
                             <ArrowUpRight
@@ -497,7 +515,7 @@ export function ProjectsSection({
                           className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-red-500/50 hover:text-red-600 dark:hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 cursor-pointer"
                         >
                           <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Details</span>
+                          <span>Architecture</span>
                         </button>
                       </div>
                     )}
@@ -566,7 +584,7 @@ export function ProjectsSection({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-6 sm:p-8 text-zinc-900 dark:text-zinc-100 shadow-2xl"
+            className="modal-spring relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-6 sm:p-8 text-zinc-900 dark:text-zinc-100 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
               <div>
@@ -597,6 +615,93 @@ export function ProjectsSection({
             <p className="mt-5 text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
               {selectedProject.summary}
             </p>
+
+            {Array.isArray(selectedProject.architecture) &&
+              selectedProject.architecture.length > 0 && (() => {
+                const archNodes = selectedProject.architecture;
+                const activeNode =
+                  archNodes[activeArchIndex] ?? archNodes[0];
+                return (
+                  <div className="mt-6 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-[#0b0b0e] p-4 sm:p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-mono text-[11px] uppercase tracking-widest text-red-600 dark:text-red-500">
+                        Interactive System Architecture
+                      </p>
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                        Click a layer to inspect data flow
+                      </span>
+                    </div>
+
+                    <div
+                      role="group"
+                      aria-label="System architecture layers"
+                      className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-4"
+                    >
+                      {archNodes.map((node, idx) => {
+                        const isNodeActive = idx === activeArchIndex;
+                        return (
+                          <button
+                            key={node.step}
+                            type="button"
+                            aria-pressed={isNodeActive}
+                            onClick={() => setActiveArchIndex(idx)}
+                            className={`relative flex flex-col justify-between rounded-md border p-3 text-left transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
+                              isNodeActive
+                                ? "border-red-600 dark:border-red-500 bg-white dark:bg-[#141418]"
+                                : "border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-[#111114] hover:border-red-500/40"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span
+                                className={`font-mono text-[10px] tabular-nums ${
+                                  isNodeActive
+                                    ? "text-red-600 dark:text-red-400"
+                                    : "text-zinc-400 dark:text-zinc-500"
+                                }`}
+                              >
+                                {node.step}
+                              </span>
+                              {idx < archNodes.length - 1 && (
+                                <ArrowRight
+                                  className="hidden sm:block h-3 w-3 text-zinc-400 dark:text-zinc-600"
+                                  aria-hidden="true"
+                                />
+                              )}
+                            </div>
+                            <p className="mt-2 font-display text-sm font-bold uppercase tracking-wide text-zinc-950 dark:text-zinc-100">
+                              {node.layer}
+                            </p>
+                            <p className="mt-0.5 truncate font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
+                              {node.tech}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {activeNode && (
+                      <div
+                        key={activeNode.step}
+                        role="region"
+                        aria-live="polite"
+                        className="mt-3 rounded-md border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] p-3.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-mono text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                            {activeNode.step} · {activeNode.role}
+                          </span>
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-red-600 dark:text-red-400">
+                            {activeNode.tech}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                          {activeNode.detail}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
             {Array.isArray(selectedProject.highlights) &&
               selectedProject.highlights.length > 0 && (
@@ -718,7 +823,7 @@ export function ProjectsSection({
           onClick={() => setGallery(null)}
         >
           <div
-            className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-zinc-800 bg-[#0d0d10] text-zinc-100 shadow-2xl"
+            className="modal-spring relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-zinc-800 bg-[#0d0d10] text-zinc-100 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-4 border-b border-zinc-800 px-5 py-3.5">
@@ -744,10 +849,11 @@ export function ProjectsSection({
 
             <div className="relative flex min-h-0 flex-1 items-center justify-center bg-[#08080a] p-3 sm:p-5">
               <img
+                key={gallery.items[gallery.index].src}
                 src={gallery.items[gallery.index].src}
                 alt={gallery.items[gallery.index].alt}
                 referrerPolicy="no-referrer"
-                className="max-h-[64vh] w-auto rounded-lg border border-zinc-800 object-contain"
+                className="frame-settle max-h-[64vh] w-auto rounded-lg border border-zinc-800 object-contain"
               />
 
               {gallery.items.length > 1 && (

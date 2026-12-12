@@ -1,5 +1,10 @@
 import { ArrowRight } from "lucide-react";
 import { portfolioData } from "../data.js";
+import {
+  handleMagneticMove,
+  handleSheenPointerMove,
+  resetMagneticMove,
+} from "../lib/motion";
 import { handleRouteClick } from "../lib/router";
 import { Reveal } from "./Reveal";
 
@@ -20,7 +25,10 @@ export function AboutSection({ standalone = false }: AboutSectionProps) {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
           {/* Left Bento Card: About Bio & Quick Facts */}
           <Reveal variant="left" className="lg:col-span-8 flex">
-            <div className="flex w-full flex-col justify-between rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] p-7 sm:p-9 transition-colors duration-200 hover:border-red-500/40">
+            <div
+              onPointerMove={handleSheenPointerMove}
+              className="sheen-card flex w-full flex-col justify-between rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] p-7 sm:p-9 transition-colors duration-200 hover:border-red-500/40"
+            >
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="font-mono text-xs uppercase tracking-widest text-red-600 dark:text-red-500">
@@ -85,7 +93,9 @@ export function AboutSection({ standalone = false }: AboutSectionProps) {
               <a
                 href={about.statementCard.ctaHref}
                 onClick={handleRouteClick(about.statementCard.ctaHref)}
-                className="group mt-8 inline-flex items-center justify-between gap-3 border-t border-white/20 pt-5 font-mono text-xs uppercase tracking-wider text-white/90 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm"
+                onPointerMove={(e) => handleMagneticMove(e, 3.5)}
+                onPointerLeave={resetMagneticMove}
+                className="group mt-8 inline-flex items-center justify-between gap-3 border-t border-white/20 pt-5 font-mono text-xs uppercase tracking-wider text-white/90 transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm"
               >
                 <span>{about.statementCard.ctaLabel}</span>
                 <ArrowRight
@@ -96,6 +106,49 @@ export function AboutSection({ standalone = false }: AboutSectionProps) {
             </aside>
           </Reveal>
         </div>
+
+        {/* Currently Exploring Momentum Strip */}
+        {Array.isArray(about.currentlyExploring) &&
+          about.currentlyExploring.length > 0 && (
+            <Reveal delayMs={120}>
+              <div
+                onPointerMove={handleSheenPointerMove}
+                className="sheen-card mt-6 rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] p-6 sm:p-7"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3.5">
+                  <p className="font-mono text-[11px] uppercase tracking-widest text-red-600 dark:text-red-500">
+                    Now · Currently Exploring
+                  </p>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    Ongoing Engineering Focus
+                  </span>
+                </div>
+
+                <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
+                  {about.currentlyExploring.map((item) => (
+                    <div
+                      key={item.index}
+                      className="flex flex-col justify-between border-l-2 border-red-600/70 dark:border-red-500/70 pl-4"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                            {item.index} · {item.status}
+                          </span>
+                        </div>
+                        <h3 className="mt-1 font-display text-lg font-bold uppercase tracking-wide text-zinc-950 dark:text-zinc-50">
+                          {item.area}
+                        </h3>
+                        <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                          {item.detail}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+          )}
       </div>
     </section>
   );

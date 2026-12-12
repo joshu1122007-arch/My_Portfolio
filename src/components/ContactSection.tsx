@@ -10,10 +10,56 @@ import {
   Send,
 } from "lucide-react";
 import { portfolioData } from "../data.js";
+import {
+  handleMagneticMove,
+  handleSheenPointerMove,
+  resetMagneticMove,
+} from "../lib/motion";
 import { Reveal } from "./Reveal";
+
+type InquiryPresetId = "internship" | "collab" | "hackathon" | "general";
+
+const INQUIRY_PRESETS: {
+  id: InquiryPresetId;
+  label: string;
+  subject: string;
+  message: string;
+}[] = [
+  {
+    id: "internship",
+    label: "Internship",
+    subject: "Software Engineering / AI-ML Internship Opportunity",
+    message:
+      "Hi Anthony, we came across your portfolio and would like to discuss an internship opportunity in software engineering or AI/ML.",
+  },
+  {
+    id: "collab",
+    label: "Project Collab",
+    subject: "Project Collaboration Inquiry",
+    message:
+      "Hi Anthony, I'd love to collaborate on a full-stack or AI/ML build and explore working together.",
+  },
+  {
+    id: "hackathon",
+    label: "Hackathon",
+    subject: "Hackathon Team Invitation",
+    message:
+      "Hi Anthony, we're putting together a team for an upcoming hackathon and would love to have you join us.",
+  },
+  {
+    id: "general",
+    label: "Say Hello",
+    subject: "Connecting via Portfolio",
+    message:
+      "Hi Anthony, reaching out after exploring your portfolio—would be glad to connect!",
+  },
+];
 
 export function ContactSection() {
   const { contact } = portfolioData;
+  const [selectedPreset, setSelectedPreset] = useState<InquiryPresetId | null>(
+    null
+  );
   const [name, setName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
   const [subject, setSubject] = useState("");
@@ -21,6 +67,13 @@ export function ContactSection() {
   const [mailtoHref, setMailtoHref] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedLabel, setCopiedLabel] = useState<string | null>(null);
+
+  const applyInquiryPreset = (preset: (typeof INQUIRY_PRESETS)[number]) => {
+    setSelectedPreset(preset.id);
+    setSubject(preset.subject);
+    setMessage(preset.message);
+    if (errorMessage) setErrorMessage(null);
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -122,7 +175,7 @@ export function ContactSection() {
             <div className="lg:col-span-4 flex flex-col justify-between">
               <div>
                 <p className="font-mono text-xs uppercase tracking-widest text-red-600 dark:text-red-500">
-                  06. {contact.lead}
+                  07. {contact.lead}
                 </p>
                 <h2
                   id="contact-heading"
@@ -212,8 +265,9 @@ export function ContactSection() {
             <div className="lg:col-span-4">
               <form
                 onSubmit={handleSubmit}
+                onPointerMove={handleSheenPointerMove}
                 noValidate
-                className="rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] p-6"
+                className="sheen-card rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] p-6"
               >
                 <h3 className="font-display text-xl font-bold uppercase tracking-wide text-zinc-950 dark:text-zinc-100">
                   Send a message
@@ -226,7 +280,38 @@ export function ContactSection() {
                   .
                 </p>
 
-                <div className="mt-5 space-y-3.5">
+                {/* Smart Opportunity Inquiry Presets */}
+                <div className="mt-4">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    Quick Inquiry Template
+                  </p>
+                  <div
+                    role="group"
+                    aria-label="Quick inquiry type presets"
+                    className="mt-1.5 flex flex-wrap gap-1.5"
+                  >
+                    {INQUIRY_PRESETS.map((preset) => {
+                      const active = selectedPreset === preset.id;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => applyInquiryPreset(preset)}
+                          className={`min-h-[30px] rounded border px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
+                            active
+                              ? "border-red-600 bg-red-600 text-white"
+                              : "border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#08080a] text-zinc-600 dark:text-zinc-400 hover:border-red-500/50 hover:text-zinc-950 dark:hover:text-zinc-100"
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-4 space-y-3.5">
                   <div>
                     <label
                       htmlFor="contact-name"
@@ -341,7 +426,9 @@ export function ContactSection() {
                 <div className="mt-5">
                   <button
                     type="submit"
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-red-600 px-4 py-2.5 text-sm font-medium text-white whitespace-nowrap transition-colors duration-150 hover:bg-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 cursor-pointer"
+                    onPointerMove={(e) => handleMagneticMove(e, 3)}
+                    onPointerLeave={resetMagneticMove}
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-red-600 px-4 py-2.5 text-sm font-medium text-white whitespace-nowrap transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 cursor-pointer"
                   >
                     <Send className="h-4 w-4" aria-hidden="true" />
                     <span>Open Email Draft</span>

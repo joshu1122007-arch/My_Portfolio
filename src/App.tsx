@@ -5,8 +5,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AboutSection } from "./components/AboutSection";
+import { BeyondTheCodeSection } from "./components/BeyondTheCodeSection";
 import { CertificationsSection } from "./components/CertificationsSection";
+import { CommandPalette } from "./components/CommandPalette";
 import { ContactSection } from "./components/ContactSection";
+import { CustomCursor } from "./components/CustomCursor";
 import { EducationSection } from "./components/EducationSection";
 import { ExperienceSection } from "./components/ExperienceSection";
 import { Footer } from "./components/Footer";
@@ -15,6 +18,8 @@ import { MarqueeRibbon } from "./components/MarqueeRibbon";
 import { Navbar } from "./components/Navbar";
 import { PageHeader } from "./components/PageHeader";
 import { ProjectsSection } from "./components/ProjectsSection";
+import { ResumeModal } from "./components/ResumeModal";
+import { ScrollToTopRing } from "./components/ScrollToTopRing";
 import { SkillsSection } from "./components/SkillsSection";
 import { navigateTo, type RoutePath, useRoute } from "./lib/router";
 
@@ -41,6 +46,8 @@ function getInitialTheme(): Theme {
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [resumeOpen, setResumeOpen] = useState(false);
   const route = useRoute();
   const mainRef = useRef<HTMLElement | null>(null);
 
@@ -132,6 +139,12 @@ export default function App() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen((prev) => !prev);
+        return;
+      }
+
       if (
         event.defaultPrevented ||
         event.metaKey ||
@@ -172,7 +185,12 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-zinc-50 text-zinc-900 dark:bg-[#08080a] dark:text-zinc-100 transition-colors duration-200">
+    <div className="relative min-h-screen flex flex-col bg-zinc-50 text-zinc-900 dark:bg-[#08080a] dark:text-zinc-100 transition-colors duration-200">
+      <div
+        aria-hidden="true"
+        className="ambient-grain pointer-events-none fixed inset-0 z-[1]"
+      />
+      <CustomCursor />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-red-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:outline-none focus:ring-2 focus:ring-red-400"
@@ -184,84 +202,101 @@ export default function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
         currentRoute={route}
+        onOpenCommandPalette={() => setPaletteOpen(true)}
       />
 
-      <main id="main-content" ref={mainRef} className="flex-1">
-        {route === "/" && (
-          <>
-            <Hero />
-            <MarqueeRibbon />
-            <ProjectsSection />
-            <AboutSection />
-            <SkillsSection />
-            <EducationSection />
-            <CertificationsSection />
-            <ExperienceSection />
-            <ContactSection />
-          </>
-        )}
+      <main id="main-content" ref={mainRef} className="relative z-[2] flex-1">
+        <div key={route} className="route-enter">
+          {route === "/" && (
+            <>
+              <Hero onOpenResume={() => setResumeOpen(true)} />
+              <MarqueeRibbon />
+              <ProjectsSection />
+              <AboutSection />
+              <SkillsSection />
+              <EducationSection />
+              <CertificationsSection />
+              <ExperienceSection />
+              <BeyondTheCodeSection />
+              <ContactSection />
+            </>
+          )}
 
-        {route === "/projects" && (
-          <>
-            <PageHeader
-              kicker="Selected Work"
-              title="Projects"
-              description="Featured full-stack builds and hackathon team prototypes across web engineering and AI-assisted systems."
-            />
-            <ProjectsSection standalone />
-          </>
-        )}
+          {route === "/projects" && (
+            <>
+              <PageHeader
+                kicker="Selected Work"
+                title="Projects"
+                description="Featured full-stack builds and hackathon team prototypes across web engineering and AI-assisted systems."
+              />
+              <ProjectsSection standalone />
+            </>
+          )}
 
-        {route === "/about" && (
-          <>
-            <PageHeader
-              kicker="01 · Profile"
-              title="About Me"
-              description="Background, engineering mindset, and collaborative hackathon experience at REVA University, Bengaluru."
-            />
-            <AboutSection standalone />
-            <ExperienceSection hideBottomBorder />
-          </>
-        )}
+          {route === "/about" && (
+            <>
+              <PageHeader
+                kicker="01 · Profile"
+                title="About Me"
+                description="Engineering background, creative pursuits in filmmaking and visual storytelling, and collaborative experience at REVA University, Bengaluru."
+              />
+              <AboutSection standalone />
+              <BeyondTheCodeSection />
+              <ExperienceSection hideBottomBorder />
+            </>
+          )}
 
-        {route === "/skills" && (
-          <>
-            <PageHeader
-              kicker="02 · Capabilities"
-              title="Skills & Certifications"
-              description="Core programming foundations, data analysis workflows, AI-assisted development, and verified coursework."
-            />
-            <SkillsSection standalone />
-            <CertificationsSection hideBottomBorder />
-          </>
-        )}
+          {route === "/skills" && (
+            <>
+              <PageHeader
+                kicker="02 · Capabilities"
+                title="Skills & Certifications"
+                description="Core programming foundations, data analysis workflows, AI-assisted development, and verified coursework."
+              />
+              <SkillsSection standalone />
+              <CertificationsSection hideBottomBorder />
+            </>
+          )}
 
-        {route === "/education" && (
-          <>
-            <PageHeader
-              kicker="03 · Academics"
-              title="Education & Credentials"
-              description="Academic progression in Computer Science Engineering (AI & ML), verified coursework, and hackathon participation."
-            />
-            <EducationSection standalone />
-            <CertificationsSection />
-            <ExperienceSection hideBottomBorder />
-          </>
-        )}
+          {route === "/education" && (
+            <>
+              <PageHeader
+                kicker="03 · Academics"
+                title="Education & Credentials"
+                description="Academic progression in Computer Science Engineering (AI & ML), verified coursework, and hackathon participation."
+              />
+              <EducationSection standalone />
+              <CertificationsSection />
+              <ExperienceSection hideBottomBorder />
+            </>
+          )}
 
-        {route === "/contact" && (
-          <>
-            <PageHeader
-              kicker="04 · Connect"
-              title="Contact"
-              description="Reach out for software engineering or AI/ML internships, project collaborations, and opportunities."
-            />
-            <ContactSection />
-          </>
-        )}
+          {route === "/contact" && (
+            <>
+              <PageHeader
+                kicker="04 · Connect"
+                title="Contact"
+                description="Reach out for software engineering or AI/ML internships, project collaborations, and opportunities."
+              />
+              <ContactSection />
+            </>
+          )}
+        </div>
       </main>
 
       <Footer />
+
+      <ScrollToTopRing />
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onOpenResume={() => setResumeOpen(true)}
+      />
+
+      <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
     </div>
   );
 }
