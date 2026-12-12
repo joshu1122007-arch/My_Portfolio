@@ -1,5 +1,14 @@
 import { type FormEvent, useState } from "react";
-import { ArrowRight, Github, Linkedin, Mail, Phone, Send } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Copy,
+  Github,
+  Linkedin,
+  Mail,
+  Phone,
+  Send,
+} from "lucide-react";
 import { portfolioData } from "../data.js";
 import { Reveal } from "./Reveal";
 
@@ -11,6 +20,7 @@ export function ContactSection() {
   const [message, setMessage] = useState("");
   const [mailtoHref, setMailtoHref] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [copiedLabel, setCopiedLabel] = useState<string | null>(null);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -49,6 +59,18 @@ export function ContactSection() {
     document.body.removeChild(link);
   };
 
+  const handleCopy = async (label: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedLabel(label);
+      window.setTimeout(() => {
+        setCopiedLabel((prev) => (prev === label ? null : prev));
+      }, 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
+
   const formatUrlLabel = (url: string) =>
     url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
 
@@ -59,6 +81,7 @@ export function ContactSection() {
       href: `mailto:${contact.email}`,
       icon: Mail,
       external: false,
+      copyable: true,
     },
     {
       label: "Phone",
@@ -66,6 +89,7 @@ export function ContactSection() {
       href: `tel:${contact.phone.replace(/\s+/g, "")}`,
       icon: Phone,
       external: false,
+      copyable: true,
     },
     {
       label: "LinkedIn",
@@ -73,6 +97,7 @@ export function ContactSection() {
       href: contact.linkedin,
       icon: Linkedin,
       external: true,
+      copyable: false,
     },
     {
       label: "GitHub",
@@ -80,6 +105,7 @@ export function ContactSection() {
       href: contact.github,
       icon: Github,
       external: true,
+      copyable: false,
     },
   ];
 
@@ -128,13 +154,17 @@ export function ContactSection() {
               >
                 {contactLinks.map((item) => {
                   const Icon = item.icon;
+                  const isCopied = copiedLabel === item.label;
                   return (
-                    <li key={item.label}>
+                    <li
+                      key={item.label}
+                      className="flex min-h-[64px] items-center justify-between gap-3 py-3.5"
+                    >
                       <a
                         href={item.href}
                         target={item.external ? "_blank" : undefined}
                         rel={item.external ? "noopener noreferrer" : undefined}
-                        className="group flex min-h-[64px] items-center gap-4 py-3.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm"
+                        className="group flex min-w-0 flex-1 items-center gap-4 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm"
                       >
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-red-600/50 dark:border-red-500/50 bg-white dark:bg-[#111114] text-red-600 dark:text-red-400 transition-colors group-hover:bg-red-600 group-hover:text-white group-hover:border-red-600">
                           <Icon className="h-4 w-4" aria-hidden="true" />
@@ -148,6 +178,30 @@ export function ContactSection() {
                           </span>
                         </span>
                       </a>
+
+                      {item.copyable && (
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(item.label, item.value)}
+                          aria-label={`Copy ${item.label}`}
+                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-wider text-zinc-600 dark:text-zinc-300 whitespace-nowrap shrink-0 transition-colors hover:border-red-500/50 hover:text-red-600 dark:hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 cursor-pointer"
+                        >
+                          {isCopied ? (
+                            <>
+                              <Check
+                                className="h-3.5 w-3.5 text-red-600 dark:text-red-400"
+                                aria-hidden="true"
+                              />
+                              <span>Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Copy</span>
+                            </>
+                          )}
+                        </button>
+                      )}
                     </li>
                   );
                 })}

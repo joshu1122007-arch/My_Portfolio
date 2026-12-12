@@ -8,10 +8,18 @@ import {
   FolderPlus,
   Github,
   Images,
+  Layers,
   X,
 } from "lucide-react";
 import { portfolioData } from "../data.js";
+import { handleRouteClick } from "../lib/router";
 import { Reveal } from "./Reveal";
+
+interface ProjectsSectionProps {
+  standalone?: boolean;
+}
+
+type ProjectFilter = "All" | "Full-Stack Web" | "Hackathon & AI";
 
 interface ScreenshotItem {
   src: string;
@@ -150,8 +158,14 @@ function ProjectPreviewFrame({
   );
 }
 
-export function ProjectsSection() {
+export function ProjectsSection({
+  standalone = false,
+}: ProjectsSectionProps) {
   const { projects } = portfolioData;
+  const [activeFilter, setActiveFilter] = useState<ProjectFilter>("All");
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
+    null
+  );
   const [placeholderNotice, setPlaceholderNotice] = useState<{
     id: string;
     message: string;
@@ -162,19 +176,31 @@ export function ProjectsSection() {
     index: number;
   } | null>(null);
 
+  const selectedProject =
+    projects.items.find((item) => item.id === selectedProjectId) ?? null;
+
+  const filteredProjects =
+    activeFilter === "All"
+      ? projects.items
+      : projects.items.filter((item) => item.category === activeFilter);
+
   useEffect(() => {
-    if (!gallery) return;
+    if (!gallery && !selectedProjectId) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setGallery(null);
-      } else if (event.key === "ArrowRight") {
+        if (gallery) {
+          setGallery(null);
+        } else {
+          setSelectedProjectId(null);
+        }
+      } else if (gallery && event.key === "ArrowRight") {
         setGallery((prev) =>
           prev
             ? { ...prev, index: (prev.index + 1) % prev.items.length }
             : null
         );
-      } else if (event.key === "ArrowLeft") {
+      } else if (gallery && event.key === "ArrowLeft") {
         setGallery((prev) =>
           prev
             ? {
@@ -189,7 +215,7 @@ export function ProjectsSection() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [gallery]);
+  }, [gallery, selectedProjectId]);
 
   const handleLinkClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
@@ -210,7 +236,9 @@ export function ProjectsSection() {
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="border-b border-zinc-200 dark:border-zinc-800/80 py-20 sm:py-24"
+      className={`${
+        standalone ? "" : "border-b border-zinc-200 dark:border-zinc-800/80 "
+      }py-20 sm:py-24`}
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
@@ -227,21 +255,68 @@ export function ProjectsSection() {
               </h2>
             </div>
 
-            <a
-              href={projects.githubAllUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-2 font-mono text-xs uppercase tracking-wider text-zinc-600 dark:text-zinc-300 transition-colors hover:text-red-600 dark:hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm"
-            >
-              <span>{projects.githubAllLabel}</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
+            <div className="flex flex-wrap items-center gap-5">
+              {!standalone && (
+                <a
+                  href="/projects"
+                  onClick={handleRouteClick("/projects")}
+                  className="inline-flex min-h-[40px] items-center gap-2 font-mono text-xs uppercase tracking-wider text-red-600 dark:text-red-400 whitespace-nowrap shrink-0 transition-colors hover:text-red-500 dark:hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm"
+                >
+                  <span>Open Projects Page</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              )}
+
+              <a
+                href={projects.githubAllUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[40px] items-center gap-2 font-mono text-xs uppercase tracking-wider text-zinc-600 dark:text-zinc-300 whitespace-nowrap shrink-0 transition-colors hover:text-red-600 dark:hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm"
+              >
+                <span>{projects.githubAllLabel}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </Reveal>
 
+        {/* Interactive Category Filter Bar */}
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
+          <div
+            role="group"
+            aria-label="Filter projects by category"
+            className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-100/80 dark:bg-[#111114] p-1"
+          >
+            {(["All", "Full-Stack Web", "Hackathon & AI"] as ProjectFilter[]).map(
+              (category) => {
+                const isSelected = activeFilter === category;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setActiveFilter(category)}
+                    className={`min-h-[34px] rounded-md px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
+                      isSelected
+                        ? "bg-red-600 text-white"
+                        : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
+                    }`}
+                  >
+                    {category === "All" ? "All Builds" : category}
+                  </button>
+                );
+              }
+            )}
+          </div>
+
+          <p className="font-mono text-xs uppercase tracking-wider text-zinc-500 dark:text-zinc-400 tabular-nums">
+            Showing {filteredProjects.length} of {projects.items.length} builds
+          </p>
+        </div>
+
         {/* 3-Column Editorial Showcase Grid */}
-        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {projects.items.map((project, idx) => {
+        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          {filteredProjects.map((project, idx) => {
             const singleGithubUrl = project.githubUrl?.trim() ?? "";
             const repoLinks =
               Array.isArray(project.githubRepos) && project.githubRepos.length > 0
@@ -266,8 +341,8 @@ export function ProjectsSection() {
               : [];
 
             return (
-              <Reveal key={project.id} delayMs={idx * 50} className="h-full">
-                <article className="flex h-full flex-col justify-between rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] p-5 sm:p-6 transition-colors duration-200 hover:border-red-500/40">
+              <Reveal key={project.id} delayMs={idx * 60} className="h-full">
+                <article className="group/card flex h-full flex-col justify-between rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] p-5 sm:p-6 transition-[transform,border-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-red-500/50">
                   <div>
                     <ProjectPreviewFrame
                       type={
@@ -415,6 +490,15 @@ export function ProjectsSection() {
                             <span>Screenshots</span>
                           </button>
                         )}
+
+                        <button
+                          type="button"
+                          onClick={() => setSelectedProjectId(project.id)}
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-red-500/50 hover:text-red-600 dark:hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 cursor-pointer"
+                        >
+                          <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Details</span>
+                        </button>
                       </div>
                     )}
 
@@ -434,40 +518,195 @@ export function ProjectsSection() {
           })}
 
           {/* Slot 03: Visually distinct "More projects coming soon" card */}
-          <Reveal delayMs={100} className="h-full">
-            <aside className="flex h-full flex-col justify-between rounded-xl border border-dashed border-zinc-300 dark:border-zinc-800 bg-zinc-100/50 dark:bg-[#0d0d10] p-5 sm:p-6">
-              <div>
-                <ProjectPreviewFrame
-                  type="upcoming"
-                  title={projects.comingSoon.title}
-                />
+          {activeFilter === "All" && (
+            <Reveal delayMs={120} className="h-full">
+              <aside className="flex h-full flex-col justify-between rounded-xl border border-dashed border-zinc-300 dark:border-zinc-800 bg-zinc-100/50 dark:bg-[#0d0d10] p-5 sm:p-6">
+                <div>
+                  <ProjectPreviewFrame
+                    type="upcoming"
+                    title={projects.comingSoon.title}
+                  />
 
-                <div className="mt-5 flex items-start gap-3.5 border-b border-dashed border-zinc-300 dark:border-zinc-800 pb-4">
-                  <span className="font-display text-3xl font-bold leading-none tabular-nums text-red-600 dark:text-red-500">
-                    {projects.comingSoon.index}
-                  </span>
-                  <div>
-                    <h3 className="font-display text-xl font-bold uppercase tracking-wide leading-tight text-zinc-950 dark:text-zinc-100">
-                      {projects.comingSoon.title}
-                    </h3>
-                    <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                      {projects.comingSoon.subtitle}
-                    </p>
+                  <div className="mt-5 flex items-start gap-3.5 border-b border-dashed border-zinc-300 dark:border-zinc-800 pb-4">
+                    <span className="font-display text-3xl font-bold leading-none tabular-nums text-red-600 dark:text-red-500">
+                      {projects.comingSoon.index}
+                    </span>
+                    <div>
+                      <h3 className="font-display text-xl font-bold uppercase tracking-wide leading-tight text-zinc-950 dark:text-zinc-100">
+                        {projects.comingSoon.title}
+                      </h3>
+                      <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                        {projects.comingSoon.subtitle}
+                      </p>
+                    </div>
                   </div>
+
+                  <p className="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                    {projects.comingSoon.description}
+                  </p>
                 </div>
 
-                <p className="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-                  {projects.comingSoon.description}
+                <p className="mt-6 border-t border-dashed border-zinc-300 dark:border-zinc-800 pt-4 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                  {projects.comingSoon.note}
+                </p>
+              </aside>
+            </Reveal>
+          )}
+        </div>
+      </div>
+
+      {/* Interactive Project Details Modal */}
+      {selectedProject && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="project-detail-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          onClick={() => setSelectedProjectId(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-6 sm:p-8 text-zinc-900 dark:text-zinc-100 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-widest text-red-600 dark:text-red-500">
+                  {selectedProject.index} · {selectedProject.subtitle}
+                </p>
+                <h3
+                  id="project-detail-title"
+                  className="mt-1 font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-zinc-950 dark:text-zinc-50 text-balance"
+                >
+                  {selectedProject.title}
+                </h3>
+                <p className="mt-1.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                  {selectedProject.context}
                 </p>
               </div>
 
-              <p className="mt-6 border-t border-dashed border-zinc-300 dark:border-zinc-800 pt-4 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
-                {projects.comingSoon.note}
-              </p>
-            </aside>
-          </Reveal>
+              <button
+                type="button"
+                onClick={() => setSelectedProjectId(null)}
+                aria-label="Close project details"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#08080a] text-zinc-700 dark:text-zinc-200 transition-colors hover:border-red-500 hover:text-red-600 dark:hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 cursor-pointer"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <p className="mt-5 text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
+              {selectedProject.summary}
+            </p>
+
+            {Array.isArray(selectedProject.highlights) &&
+              selectedProject.highlights.length > 0 && (
+                <div className="mt-6">
+                  <p className="font-mono text-xs uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    Key Implementation Notes
+                  </p>
+                  <ul className="mt-3 space-y-2.5">
+                    {selectedProject.highlights.map((point) => (
+                      <li
+                        key={point}
+                        className="flex items-start gap-2.5 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-red-600 dark:bg-red-500"
+                        />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+            {Array.isArray(selectedProject.screenshots) &&
+              selectedProject.screenshots.length > 0 && (
+                <div className="mt-6">
+                  <p className="font-mono text-xs uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    Interface Captures (Click to Expand)
+                  </p>
+                  <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {selectedProject.screenshots.map((shot, idx) => (
+                      <button
+                        key={shot.src}
+                        type="button"
+                        onClick={() => {
+                          setSelectedProjectId(null);
+                          setGallery({
+                            title: selectedProject.title,
+                            items: selectedProject.screenshots ?? [],
+                            index: idx,
+                          });
+                        }}
+                        className="group relative aspect-video overflow-hidden rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-900 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                      >
+                        <img
+                          src={shot.src}
+                          alt={shot.alt}
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-200 dark:border-zinc-800 pt-5">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                {selectedProject.tags.map((tag, index) => (
+                  <Fragment key={tag}>
+                    {index > 0 && <span aria-hidden="true">·</span>}
+                    <span>{tag}</span>
+                  </Fragment>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                {selectedProject.githubUrl && (
+                  <a
+                    href={selectedProject.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#08080a] px-3.5 py-2 text-xs font-medium text-zinc-900 dark:text-zinc-100 whitespace-nowrap shrink-0 transition-colors hover:border-red-500/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                  >
+                    <Github className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>GitHub</span>
+                  </a>
+                )}
+
+                {Array.isArray(selectedProject.githubRepos) &&
+                  selectedProject.githubRepos.map((repo) => (
+                    <a
+                      key={repo.label}
+                      href={repo.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#08080a] px-3.5 py-2 text-xs font-medium text-zinc-900 dark:text-zinc-100 whitespace-nowrap shrink-0 transition-colors hover:border-red-500/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                    >
+                      <Github className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{repo.label}</span>
+                    </a>
+                  ))}
+
+                {selectedProject.demoUrl && (
+                  <a
+                    href={selectedProject.demoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-red-600 px-3.5 py-2 text-xs font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                  >
+                    <span>Live Demo</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* High-resolution Screenshot Gallery Lightbox */}
       {gallery && (

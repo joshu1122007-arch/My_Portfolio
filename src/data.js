@@ -5,11 +5,11 @@
 
 export const portfolioData = {
   navigation: [
-    { label: "Projects", href: "#projects" },
-    { label: "About", href: "#about" },
-    { label: "Skills", href: "#skills" },
-    { label: "Education", href: "#education" },
-    { label: "Contact", href: "#contact" },
+    { label: "Projects", href: "/projects" },
+    { label: "About", href: "/about" },
+    { label: "Skills", href: "/skills" },
+    { label: "Education", href: "/education" },
+    { label: "Contact", href: "/contact" },
   ],
 
   hero: {
@@ -23,13 +23,13 @@ export const portfolioData = {
     tagline: "CSE (AI & ML) student building practical, human-centered tech.",
     intro:
       "Computer Science Engineering student specializing in AI and ML, with a strong interest in software development and problem-solving. Seeking internship and entry-level opportunities in software engineering and AI/ML.",
-    primaryCta: { label: "View Projects", href: "#projects" },
-    secondaryCta: { label: "Contact Me", href: "#contact" },
+    primaryCta: { label: "View Projects", href: "/projects" },
+    secondaryCta: { label: "Contact Me", href: "/contact" },
     resumeCta: { label: "Download Resume", href: "/resume.pdf" },
     highlights: [
-      { value: "2029", label: "Expected B.Tech" },
-      { value: "36 hrs", label: "HackVerse Prototype" },
-      { value: "02", label: "Featured Builds" },
+      { value: "2029", label: "Expected B.Tech", href: "/education" },
+      { value: "36 hrs", label: "HackVerse Prototype", href: "/about" },
+      { value: "02", label: "Featured Builds", href: "/projects" },
     ],
     portrait: {
       src: "/assets/aistudio/My_pic_01ff665f.jpg",
@@ -44,6 +44,18 @@ export const portfolioData = {
       bottomRight: "REVA University",
     },
   },
+
+  marqueeItems: [
+    "CSE (AI & ML)",
+    "Python",
+    "React.js",
+    "Supabase",
+    "PostgreSQL",
+    "Data Structures & Algorithms",
+    "Data Analysis",
+    "HackVerse 2.0",
+    "REVA University",
+  ],
 
   about: {
     heading: "About",
@@ -68,7 +80,7 @@ export const portfolioData = {
         "Good engineering is not just how software looks, but how reliably it solves real human problems.",
       signature: "Anthony Joshua L",
       ctaLabel: "Let's build something great together.",
-      ctaHref: "#contact",
+      ctaHref: "/contact",
     },
   },
 
@@ -79,18 +91,26 @@ export const portfolioData = {
       {
         category: "Programming",
         items: ["Python"],
+        evidence:
+          "Primary language for coursework, algorithmic problem-solving, data analysis workflows, and rapid hackathon prototyping.",
       },
       {
         category: "Computer Science",
         items: ["Data Structures and Algorithms"],
+        evidence:
+          "Completed structured coursework in Python covering arrays, linked lists, trees, sorting, recursion, and complexity analysis.",
       },
       {
         category: "Data",
         items: ["Data Analysis and Data Visualization using Python"],
+        evidence:
+          "Certified by IBM in Data Analysis Using Python and Data Visualization Using Python for exploring and presenting datasets.",
       },
       {
         category: "AI-Assisted Development",
         items: ["IBM Bob (idea exploration, coding assistance, debugging, testing)"],
+        evidence:
+          "Applied during the 36-hour HackVerse 2.0 hackathon with Team C-JAM to iterate on Lifeline features, debug logic, and validate flows.",
       },
       {
         category: "Areas of Interest",
@@ -99,6 +119,8 @@ export const portfolioData = {
           "Machine Learning",
           "Software Development",
         ],
+        evidence:
+          "Focused on combining AI/ML coursework at REVA University with full-stack software projects such as BlogDex and Lifeline.",
       },
     ],
   },
@@ -112,6 +134,7 @@ export const portfolioData = {
       {
         id: "blogdex",
         index: "01",
+        category: "Full-Stack Web",
         subtitle: "Full-Stack Social Blogging · React & Supabase",
         title: "BlogDex: Full-Stack Social Blogging Platform",
         context: "Full-Stack Web Application · React.js, Supabase & PostgreSQL",
@@ -152,6 +175,7 @@ export const portfolioData = {
       {
         id: "lifeline",
         index: "02",
+        category: "Hackathon & AI",
         subtitle: "Hackathon Team Project · HackVerse 2.0",
         title: "Lifeline: AI-Driven Healthcare Management Platform",
         context:
@@ -197,18 +221,24 @@ export const portfolioData = {
         institution: "REVA University, Bengaluru",
         period: "Expected 2029",
         current: true,
+        focus:
+          "Undergraduate specialization in Artificial Intelligence, Machine Learning, core computer science, and practical software engineering.",
       },
       {
         degree: "Pre-University Course (1st & 2nd PUC)",
         institution: "New Horizon PU College",
         period: "Completed",
         current: false,
+        focus:
+          "Higher secondary science and mathematics foundation preparing for undergraduate computer science engineering.",
       },
       {
         degree: "Secondary Education (10th Grade)",
         institution: "Deva Matha Central School",
         period: "Completed",
         current: false,
+        focus:
+          "Completed secondary schooling with foundational mathematics, science, and analytical coursework.",
       },
     ],
   },

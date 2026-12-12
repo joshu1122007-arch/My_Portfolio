@@ -1,10 +1,55 @@
-import { useState } from "react";
+import { type PointerEvent, useEffect, useState } from "react";
 import { ArrowRight, Download, Mail } from "lucide-react";
 import { portfolioData } from "../data.js";
+import { handleRouteClick } from "../lib/router";
 
 export function Hero() {
   const { hero } = portfolioData;
   const [imgError, setImgError] = useState(false);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, mx: 50, my: 50 });
+  const [scrollOffset, setScrollOffset] = useState(0);
+
+  useEffect(() => {
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (reduced) return;
+
+    let rafId = 0;
+    const updateParallax = () => {
+      rafId = 0;
+      const y = Math.min(360, Math.max(0, window.scrollY));
+      setScrollOffset(y);
+    };
+
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateParallax);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  const handlePortraitMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const px = (event.clientX - rect.left) / rect.width;
+    const py = (event.clientY - rect.top) / rect.height;
+    setTilt({
+      rx: (0.5 - py) * 6,
+      ry: (px - 0.5) * 7,
+      mx: px * 100,
+      my: py * 100,
+    });
+  };
+
+  const resetPortraitTilt = () => {
+    setTilt({ rx: 0, ry: 0, mx: 50, my: 50 });
+  };
 
   return (
     <section
@@ -12,14 +57,20 @@ export function Hero() {
       aria-labelledby="hero-heading"
       className="relative overflow-hidden border-b border-zinc-200 dark:border-zinc-800/80"
     >
-      {/* Subtle architectural grid and crimson radial glow */}
+      {/* Subtle architectural grid and crimson radial glow with scroll parallax */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 hero-grid-bg [mask-image:radial-gradient(ellipse_80%_70%_at_50%_30%,#000_55%,transparent_100%)]"
+        style={{
+          transform: `translate3d(0, ${scrollOffset * 0.08}px, 0)`,
+        }}
+        className="pointer-events-none absolute inset-0 hero-grid-bg [mask-image:radial-gradient(ellipse_80%_70%_at_50%_30%,#000_55%,transparent_100%)] will-change-transform"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-8 h-72 w-72 sm:h-[460px] sm:w-[460px] -translate-x-1/2 rounded-full bg-red-600/18 dark:bg-red-600/20 blur-3xl hero-glow-animate"
+        style={{
+          transform: `translate3d(-50%, ${scrollOffset * 0.14}px, 0)`,
+        }}
+        className="pointer-events-none absolute left-1/2 top-8 h-72 w-72 sm:h-[460px] sm:w-[460px] rounded-full bg-red-600/18 dark:bg-red-600/20 blur-3xl hero-glow-animate will-change-transform"
       />
 
       <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pb-24 sm:pt-10 lg:px-8">
@@ -43,8 +94,13 @@ export function Hero() {
           </span>
         </div>
 
-        {/* Bold condensed crimson masthead */}
-        <div className="pt-5 sm:pt-6">
+        {/* Bold condensed crimson masthead with subtle depth parallax */}
+        <div
+          className="pt-5 sm:pt-6 will-change-transform"
+          style={{
+            transform: `translate3d(0, ${scrollOffset * 0.05}px, 0)`,
+          }}
+        >
           <p
             aria-hidden="true"
             className="font-display text-[clamp(3.75rem,14vw,10.5rem)] font-bold uppercase leading-[0.84] tracking-tight text-center select-none bg-gradient-to-b from-red-600 via-red-600 to-red-900/35 dark:from-red-600 dark:via-red-600 dark:to-red-950/40 bg-clip-text text-transparent"
@@ -79,15 +135,20 @@ export function Hero() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
                 href={hero.primaryCta.href}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-red-600 px-5 py-2.5 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:focus-visible:ring-offset-[#08080a]"
+                onClick={handleRouteClick(hero.primaryCta.href)}
+                className="group inline-flex min-h-[44px] items-center gap-2 rounded-md bg-red-600 px-5 py-2.5 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-all duration-150 hover:bg-red-500 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:focus-visible:ring-offset-[#08080a]"
               >
                 <span>{hero.primaryCta.label}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
               </a>
 
               <a
                 href={hero.secondaryCta.href}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-zinc-300 dark:border-zinc-800 bg-white dark:bg-[#111114] px-5 py-2.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-red-500/50 hover:bg-zinc-100 dark:hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                onClick={handleRouteClick(hero.secondaryCta.href)}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-zinc-300 dark:border-zinc-800 bg-white dark:bg-[#111114] px-5 py-2.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 whitespace-nowrap shrink-0 transition-all duration-150 hover:border-red-500/50 hover:bg-zinc-100 dark:hover:bg-zinc-900 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
               >
                 <Mail className="h-4 w-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                 <span>{hero.secondaryCta.label}</span>
@@ -96,7 +157,7 @@ export function Hero() {
               <a
                 href={hero.resumeCta.href}
                 download="Anthony_Joshua_L_Resume.pdf"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-zinc-300 dark:border-zinc-800 bg-transparent px-4 py-2.5 text-sm font-medium text-zinc-700 dark:text-zinc-300 whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-red-500/60 hover:text-red-600 dark:hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-zinc-300 dark:border-zinc-800 bg-transparent px-4 py-2.5 text-sm font-medium text-zinc-700 dark:text-zinc-300 whitespace-nowrap shrink-0 transition-all duration-150 hover:border-red-500/60 hover:text-red-600 dark:hover:text-red-400 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 <span>{hero.resumeCta.label}</span>
@@ -104,12 +165,19 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Center Column: Editorial Portrait Frame */}
+          {/* Center Column: Interactive 3D-Tilt Editorial Portrait Frame */}
           <div className="md:col-span-5 lg:col-span-4">
-            <div className="group relative mx-auto max-w-[340px] lg:max-w-none">
+            <div
+              onPointerMove={handlePortraitMove}
+              onPointerLeave={resetPortraitTilt}
+              style={{
+                transform: `perspective(920px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+              }}
+              className="group relative mx-auto max-w-[340px] lg:max-w-none transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
+            >
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-3 rounded-2xl bg-red-600/15 dark:bg-red-600/20 blur-2xl"
+                className="pointer-events-none absolute -inset-3 rounded-2xl bg-red-600/15 dark:bg-red-600/20 blur-2xl transition-opacity duration-300 group-hover:opacity-100 opacity-80"
               />
 
               <figure className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-zinc-300 dark:border-zinc-800 bg-zinc-900">
@@ -127,6 +195,15 @@ export function Hero() {
                   </div>
                 )}
 
+                {/* Pointer spotlight sheen */}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    background: `radial-gradient(circle 220px at ${tilt.mx}% ${tilt.my}%, rgba(239, 68, 68, 0.16), transparent 70%)`,
+                  }}
+                  className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                />
+
                 {/* Measured scrim & subtle crimson tone blend for crisp legibility */}
                 <div
                   aria-hidden="true"
@@ -143,7 +220,7 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Right Column: Tagline callout & 3 clean factual highlight rows */}
+          {/* Right Column: Tagline callout & 3 interactive highlight links */}
           <div className="md:col-span-12 lg:col-span-3 flex flex-col justify-between gap-7">
             <div className="flex items-start gap-3">
               <span
@@ -159,21 +236,23 @@ export function Hero() {
               </p>
             </div>
 
-            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-1">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1">
               {hero.highlights.map((item) => (
-                <div
+                <a
                   key={item.label}
-                  className="flex items-baseline justify-between gap-4 border-t border-zinc-200 dark:border-zinc-800 pt-3.5"
+                  href={item.href}
+                  onClick={handleRouteClick(item.href)}
+                  className="group flex items-baseline justify-between gap-4 border-t border-zinc-200 dark:border-zinc-800 py-3 px-1 transition-colors hover:border-red-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm"
                 >
-                  <dt className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 transition-colors group-hover:text-zinc-900 dark:group-hover:text-zinc-200">
                     {item.label}
-                  </dt>
-                  <dd className="font-display text-3xl font-bold leading-none tabular-nums text-red-600 dark:text-red-500">
-                    {item.value}
-                  </dd>
-                </div>
+                  </span>
+                  <span className="inline-flex items-baseline gap-1.5 font-display text-3xl font-bold leading-none tabular-nums text-red-600 dark:text-red-500 transition-transform duration-150 group-hover:-translate-x-0.5">
+                    <span>{item.value}</span>
+                  </span>
+                </a>
               ))}
-            </dl>
+            </div>
           </div>
         </div>
       </div>

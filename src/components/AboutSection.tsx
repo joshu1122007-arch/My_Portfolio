@@ -1,8 +1,13 @@
 import { ArrowRight } from "lucide-react";
 import { portfolioData } from "../data.js";
+import { handleRouteClick } from "../lib/router";
 import { Reveal } from "./Reveal";
 
-export function AboutSection() {
+interface AboutSectionProps {
+  standalone?: boolean;
+}
+
+export function AboutSection({ standalone = false }: AboutSectionProps) {
   const { about } = portfolioData;
 
   return (
@@ -12,14 +17,26 @@ export function AboutSection() {
       className="border-b border-zinc-200 dark:border-zinc-800/80 py-20 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <Reveal>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
-            {/* Left Bento Card: About Bio & Quick Facts */}
-            <div className="lg:col-span-8 flex flex-col justify-between rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] p-7 sm:p-9">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
+          {/* Left Bento Card: About Bio & Quick Facts */}
+          <Reveal variant="left" className="lg:col-span-8 flex">
+            <div className="flex w-full flex-col justify-between rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] p-7 sm:p-9 transition-colors duration-200 hover:border-red-500/40">
               <div>
-                <p className="font-mono text-xs uppercase tracking-widest text-red-600 dark:text-red-500">
-                  01. {about.heading}
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="font-mono text-xs uppercase tracking-widest text-red-600 dark:text-red-500">
+                    01. {about.heading}
+                  </p>
+                  {!standalone && (
+                    <a
+                      href="/about"
+                      onClick={handleRouteClick("/about")}
+                      className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-zinc-600 dark:text-zinc-400 whitespace-nowrap shrink-0 transition-colors hover:text-red-600 dark:hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm"
+                    >
+                      <span>Open About Page</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
                 <h2
                   id="about-heading"
                   className="mt-2 font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-zinc-950 dark:text-zinc-50 text-balance"
@@ -44,9 +61,11 @@ export function AboutSection() {
                 ))}
               </dl>
             </div>
+          </Reveal>
 
-            {/* Right Bento Card: Signature Crimson Statement Panel */}
-            <aside className="lg:col-span-4 flex flex-col justify-between rounded-xl bg-gradient-to-br from-red-600 via-red-700 to-red-950 p-7 sm:p-9 text-white">
+          {/* Right Bento Card: Signature Crimson Statement Panel */}
+          <Reveal variant="right" delayMs={80} className="lg:col-span-4 flex">
+            <aside className="flex w-full flex-col justify-between rounded-xl bg-gradient-to-br from-red-600 via-red-700 to-red-950 p-7 sm:p-9 text-white transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5">
               <div>
                 <span
                   aria-hidden="true"
@@ -65,6 +84,7 @@ export function AboutSection() {
 
               <a
                 href={about.statementCard.ctaHref}
+                onClick={handleRouteClick(about.statementCard.ctaHref)}
                 className="group mt-8 inline-flex items-center justify-between gap-3 border-t border-white/20 pt-5 font-mono text-xs uppercase tracking-wider text-white/90 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm"
               >
                 <span>{about.statementCard.ctaLabel}</span>
@@ -74,8 +94,8 @@ export function AboutSection() {
                 />
               </a>
             </aside>
-          </div>
-        </Reveal>
+          </Reveal>
+        </div>
       </div>
     </section>
   );

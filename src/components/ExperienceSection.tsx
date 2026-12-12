@@ -2,14 +2,24 @@ import { Cpu } from "lucide-react";
 import { portfolioData } from "../data.js";
 import { Reveal } from "./Reveal";
 
-export function ExperienceSection() {
+interface ExperienceSectionProps {
+  hideBottomBorder?: boolean;
+}
+
+export function ExperienceSection({
+  hideBottomBorder = false,
+}: ExperienceSectionProps) {
   const { experience } = portfolioData;
 
   return (
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      className="border-b border-zinc-200 dark:border-zinc-800/80 py-20 sm:py-24"
+      className={`${
+        hideBottomBorder
+          ? ""
+          : "border-b border-zinc-200 dark:border-zinc-800/80 "
+      }py-20 sm:py-24`}
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>

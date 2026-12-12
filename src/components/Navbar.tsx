@@ -1,15 +1,48 @@
 import { useEffect, useRef, useState } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { portfolioData } from "../data.js";
+import { handleRouteClick, type RoutePath } from "../lib/router";
 
 interface NavbarProps {
   theme: "dark" | "light";
   onToggleTheme: () => void;
+  currentRoute: RoutePath;
 }
 
-export function Navbar({ theme, onToggleTheme }: NavbarProps) {
+export function Navbar({ theme, onToggleTheme, currentRoute }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const headerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    let rafId = 0;
+
+    const updateProgress = () => {
+      rafId = 0;
+      const doc = document.documentElement;
+      const maxScroll = doc.scrollHeight - window.innerHeight;
+      if (maxScroll <= 0) {
+        setScrollProgress(0);
+        return;
+      }
+      const next = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      setScrollProgress(next);
+    };
+
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateProgress);
+    };
+
+    updateProgress();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [currentRoute]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -45,17 +78,30 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
     };
   }, [mobileOpen]);
 
+  const onHomeClick = handleRouteClick("/");
+
   return (
     <header
       ref={headerRef}
       className="sticky top-0 z-40 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/90 dark:bg-[#08080a]/90 backdrop-blur-md"
     >
+      {/* Scroll reading progress bar (GPU scaleX only) */}
+      <div
+        aria-hidden="true"
+        style={{ transform: `scaleX(${scrollProgress})` }}
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-red-600 dark:bg-red-500 transition-transform duration-75 ease-out"
+      />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Single-line brand wordmark */}
         <a
-          href="#top"
-          title="Jump to Home (H)"
+          href="/"
+          onClick={(event) => {
+            setMobileOpen(false);
+            onHomeClick(event);
+          }}
+          title="Go to Overview (H)"
           aria-keyshortcuts="h"
+          aria-current={currentRoute === "/" ? "page" : undefined}
           className="font-display text-lg sm:text-xl font-bold tracking-wide uppercase text-zinc-900 dark:text-zinc-100 whitespace-nowrap shrink-0 rounded-md transition-colors hover:text-red-600 dark:hover:text-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
         >
           {portfolioData.hero.brandName}
@@ -67,14 +113,21 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
           className="hidden md:flex items-center gap-7 text-xs font-medium tracking-wider uppercase text-zinc-600 dark:text-zinc-400"
         >
           {portfolioData.navigation.map((item) => {
-            const isContact = item.href === "#contact";
+            const isContact = item.href === "/contact";
+            const isActive = currentRoute === item.href;
             return (
               <a
                 key={item.href}
                 href={item.href}
-                title={isContact ? "Jump to Contact (C)" : undefined}
+                onClick={handleRouteClick(item.href)}
+                title={isContact ? "Open Contact Page (C)" : undefined}
                 aria-keyshortcuts={isContact ? "c" : undefined}
-                className="relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-zinc-950 dark:hover:text-zinc-100 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-red-600 dark:after:bg-red-500 after:transition-transform after:duration-150 hover:after:scale-x-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm"
+                aria-current={isActive ? "page" : undefined}
+                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:bg-red-600 dark:after:bg-red-500 after:transition-transform after:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm ${
+                  isActive
+                    ? "text-zinc-950 dark:text-zinc-50 after:scale-x-100"
+                    : "hover:text-zinc-950 dark:hover:text-zinc-100 after:scale-x-0 hover:after:scale-x-100"
+                }`}
               >
                 {item.label}
               </a>
@@ -136,17 +189,46 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
           className="md:hidden border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#08080a] px-4 py-3"
         >
           <ul className="flex flex-col gap-1">
-            {portfolioData.navigation.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-zinc-700 dark:text-zinc-300 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-950 dark:hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
+            <li>
+              <a
+                href="/"
+                onClick={(event) => {
+                  setMobileOpen(false);
+                  onHomeClick(event);
+                }}
+                aria-current={currentRoute === "/" ? "page" : undefined}
+                className={`flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
+                  currentRoute === "/"
+                    ? "bg-red-600/10 text-red-600 dark:text-red-400"
+                    : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-950 dark:hover:text-zinc-100"
+                }`}
+              >
+                Overview
+              </a>
+            </li>
+            {portfolioData.navigation.map((item) => {
+              const isActive = currentRoute === item.href;
+              const onItemClick = handleRouteClick(item.href);
+              return (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    onClick={(event) => {
+                      setMobileOpen(false);
+                      onItemClick(event);
+                    }}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
+                      isActive
+                        ? "bg-red-600/10 text-red-600 dark:text-red-400"
+                        : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-950 dark:hover:text-zinc-100"
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       )}
