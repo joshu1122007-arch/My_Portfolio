@@ -170,7 +170,7 @@ export const portfolioData = {
         ],
         tags: ["React.js", "Supabase", "PostgreSQL", "JavaScript", "Vercel"],
         githubUrl: "https://github.com/joshu1122007-arch/BlogDex",
-        demoUrl: "https://blog-dex.vercel.app/",
+        demoUrl: "https://blog-dex-self.vercel.app/",
         previewType: "blogdex",
         screenshots: [
           {

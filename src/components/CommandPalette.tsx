@@ -116,10 +116,10 @@ export function CommandPalette({
         id: "proj-blogdex-demo",
         group: "Projects",
         label: "BlogDex — Live Web App",
-        hint: "blog-dex.vercel.app",
+        hint: "blog-dex-self.vercel.app",
         keywords: "blogdex live demo react supabase translation",
         icon: ArrowRight,
-        run: () => openExternal("https://blog-dex.vercel.app/"),
+        run: () => openExternal("https://blog-dex-self.vercel.app/"),
       },
       {
         id: "proj-blogdex-repo",
