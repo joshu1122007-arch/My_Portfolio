@@ -48,6 +48,7 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
+  const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const route = useRoute();
   const mainRef = useRef<HTMLElement | null>(null);
 
@@ -211,12 +212,21 @@ export default function App() {
             <>
               <Hero onOpenResume={() => setResumeOpen(true)} />
               <MarqueeRibbon />
-              <ProjectsSection />
+              <ProjectsSection
+                selectedSkill={selectedSkill}
+                onClearSkill={() => setSelectedSkill(null)}
+              />
               <AboutSection />
-              <SkillsSection />
+              <SkillsSection
+                selectedSkill={selectedSkill}
+                onSelectSkill={setSelectedSkill}
+              />
               <EducationSection />
-              <CertificationsSection />
-              <ExperienceSection />
+              <CertificationsSection
+                selectedSkill={selectedSkill}
+                onClearSkill={() => setSelectedSkill(null)}
+              />
+              <ExperienceSection selectedSkill={selectedSkill} />
               <BeyondTheCodeSection />
               <ContactSection />
             </>
@@ -229,7 +239,11 @@ export default function App() {
                 title="Projects"
                 description="Featured full-stack builds and hackathon team prototypes across web engineering and AI-assisted systems."
               />
-              <ProjectsSection standalone />
+              <ProjectsSection
+                standalone
+                selectedSkill={selectedSkill}
+                onClearSkill={() => setSelectedSkill(null)}
+              />
             </>
           )}
 
@@ -242,7 +256,10 @@ export default function App() {
               />
               <AboutSection standalone />
               <BeyondTheCodeSection />
-              <ExperienceSection hideBottomBorder />
+              <ExperienceSection
+                hideBottomBorder
+                selectedSkill={selectedSkill}
+              />
             </>
           )}
 
@@ -253,8 +270,16 @@ export default function App() {
                 title="Skills & Certifications"
                 description="Core programming foundations, data analysis workflows, AI-assisted development, and verified coursework."
               />
-              <SkillsSection standalone />
-              <CertificationsSection hideBottomBorder />
+              <SkillsSection
+                standalone
+                selectedSkill={selectedSkill}
+                onSelectSkill={setSelectedSkill}
+              />
+              <CertificationsSection
+                hideBottomBorder
+                selectedSkill={selectedSkill}
+                onClearSkill={() => setSelectedSkill(null)}
+              />
             </>
           )}
 
@@ -266,8 +291,14 @@ export default function App() {
                 description="Academic progression in Computer Science Engineering (AI & ML), verified coursework, and hackathon participation."
               />
               <EducationSection standalone />
-              <CertificationsSection />
-              <ExperienceSection hideBottomBorder />
+              <CertificationsSection
+                selectedSkill={selectedSkill}
+                onClearSkill={() => setSelectedSkill(null)}
+              />
+              <ExperienceSection
+                hideBottomBorder
+                selectedSkill={selectedSkill}
+              />
             </>
           )}
 

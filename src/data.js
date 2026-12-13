@@ -113,27 +113,33 @@ export const portfolioData = {
     groups: [
       {
         category: "Programming",
-        items: ["Python"],
+        items: ["Python", "JavaScript"],
         evidence:
-          "Primary language for coursework, algorithmic problem-solving, data analysis workflows, and rapid hackathon prototyping.",
+          "Python for coursework, algorithmic problem-solving, data analysis, and hackathon prototyping; JavaScript across full-stack React web builds.",
       },
       {
         category: "Computer Science",
-        items: ["Data Structures and Algorithms"],
+        items: ["Data Structures & Algorithms"],
         evidence:
           "Completed structured coursework in Python covering arrays, linked lists, trees, sorting, recursion, and complexity analysis.",
       },
       {
-        category: "Data",
-        items: ["Data Analysis and Data Visualization using Python"],
+        category: "Data & Analytics",
+        items: ["Data Analysis (Python)", "Data Visualization (Python)"],
         evidence:
           "Certified by IBM in Data Analysis Using Python and Data Visualization Using Python for exploring and presenting datasets.",
       },
       {
-        category: "AI-Assisted Development",
-        items: ["IBM Bob (idea exploration, coding assistance, debugging, testing)"],
+        category: "Full-Stack & Databases",
+        items: ["React.js", "Supabase", "PostgreSQL"],
         evidence:
-          "Applied during the 36-hour HackVerse 2.0 hackathon with Team C-JAM to iterate on Lifeline features, debug logic, and validate flows.",
+          "Used to build BlogDex with real-time feeds, Supabase Auth, Row Level Security (RLS) policies, triggers, and cloud image storage.",
+      },
+      {
+        category: "AI-Assisted Development",
+        items: ["IBM Bob"],
+        evidence:
+          "Applied IBM Bob for idea exploration, coding assistance, debugging, and testing during the 36-hour HackVerse 2.0 hackathon with Team C-JAM.",
       },
       {
         category: "Areas of Interest",
@@ -158,6 +164,7 @@ export const portfolioData = {
         id: "blogdex",
         index: "01",
         category: "Full-Stack Web",
+        categories: ["Full-Stack"],
         subtitle: "Full-Stack Social Blogging · React & Supabase",
         title: "BlogDex: Full-Stack Social Blogging Platform",
         context: "Full-Stack Web Application · React.js, Supabase & PostgreSQL",
@@ -233,6 +240,7 @@ export const portfolioData = {
         id: "lifeline",
         index: "02",
         category: "Hackathon & AI",
+        categories: ["AI/ML", "Hackathons"],
         subtitle: "Hackathon Team Project · HackVerse 2.0",
         title: "Lifeline: AI-Driven Healthcare Management Platform",
         context:
@@ -388,7 +396,7 @@ export const portfolioData = {
   },
 
   beyondTheCode: {
-    kicker: "Beyond the Code",
+    kicker: "Drawn to Cinema",
     headline: "Beyond the Code.",
     subheadline: "Behind the Frame.",
     tagline:

@@ -9,10 +9,13 @@ import {
 } from "lucide-react";
 import { portfolioData } from "../data.js";
 import { handleSheenPointerMove } from "../lib/motion";
+import { getSkillMatches } from "../lib/skillMapping";
 import { Reveal } from "./Reveal";
 
 interface CertificationsSectionProps {
   hideBottomBorder?: boolean;
+  selectedSkill?: string | null;
+  onClearSkill?: () => void;
 }
 
 interface CertItem {
@@ -29,12 +32,22 @@ interface CertItem {
 
 export function CertificationsSection({
   hideBottomBorder = false,
+  selectedSkill = null,
+  onClearSkill,
 }: CertificationsSectionProps) {
   const { certifications } = portfolioData;
   const items = certifications.items as CertItem[];
   const [issuerFilter, setIssuerFilter] = useState<string>("All");
   const [activeCert, setActiveCert] = useState<CertItem | null>(null);
   const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    if (selectedSkill) {
+      setIssuerFilter("All");
+    }
+  }, [selectedSkill]);
+
+  const skillMatches = getSkillMatches(selectedSkill);
 
   const issuers = ["All", ...Array.from(new Set(items.map((c) => c.issuer)))];
   const filteredCerts =
@@ -108,15 +121,63 @@ export function CertificationsSection({
           </div>
         </Reveal>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
-          {filteredCerts.map((cert, idx) => (
-            <Reveal key={cert.title} delayMs={idx * 45}>
-              <article
-                onPointerMove={handleSheenPointerMove}
-                className="sheen-card flex h-full flex-col justify-between rounded-lg border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] p-6 transition-[transform,border-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-red-500/40"
+        {skillMatches && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="frame-settle mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-500/40 bg-red-600/10 px-4 py-2.5"
+          >
+            <p className="font-mono text-xs text-zinc-800 dark:text-zinc-200">
+              Highlighting credentials connected to{" "}
+              <span className="font-semibold text-red-600 dark:text-red-400">
+                {skillMatches.skill}
+              </span>{" "}
+              ({skillMatches.certificationTitles.length}{" "}
+              {skillMatches.certificationTitles.length === 1
+                ? "match"
+                : "matches"}
+              )
+            </p>
+            {onClearSkill && (
+              <button
+                type="button"
+                onClick={onClearSkill}
+                className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-red-600 dark:text-red-400 hover:underline cursor-pointer"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-3">
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Clear Filter</span>
+              </button>
+            )}
+          </div>
+        )}
+
+        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
+          {filteredCerts.map((cert, idx) => {
+            const isSkillMatch = Boolean(
+              skillMatches &&
+                skillMatches.certificationTitles.includes(cert.title)
+            );
+            const isDimmedBySkill = Boolean(skillMatches && !isSkillMatch);
+
+            return (
+              <Reveal key={cert.title} delayMs={idx * 45}>
+                <article
+                  onPointerMove={handleSheenPointerMove}
+                  className={`sheen-card flex h-full flex-col justify-between rounded-lg border p-6 transition-[transform,border-color,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 ${
+                    isSkillMatch
+                      ? "border-red-600 dark:border-red-500 bg-white dark:bg-[#141418] ring-1 ring-red-500/40"
+                      : isDimmedBySkill
+                        ? "border-zinc-200 dark:border-zinc-800/70 bg-white dark:bg-[#111114] opacity-45 hover:opacity-100 hover:border-red-500/40"
+                        : "border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] hover:border-red-500/40"
+                  }`}
+                >
+                  <div>
+                    {isSkillMatch && skillMatches && (
+                      <p className="mb-2.5 font-mono text-[10px] uppercase tracking-widest text-red-600 dark:text-red-400">
+                        Skill Match · {skillMatches.skill}
+                      </p>
+                    )}
+                    <div className="flex items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-3">
                     <span className="font-mono text-xs uppercase tracking-wider text-red-600 dark:text-red-400">
                       {cert.issuer}
                       {cert.date ? ` · ${cert.date}` : ""}
@@ -169,7 +230,8 @@ export function CertificationsSection({
                 )}
               </article>
             </Reveal>
-          ))}
+            );
+          })}
         </div>
       </div>
 

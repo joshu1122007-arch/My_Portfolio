@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { Cpu, Download, Expand, Eye, X } from "lucide-react";
 import { portfolioData } from "../data.js";
 import { handleSheenPointerMove } from "../lib/motion";
+import { getSkillMatches } from "../lib/skillMapping";
 import { Reveal } from "./Reveal";
 
 interface ExperienceSectionProps {
   hideBottomBorder?: boolean;
+  selectedSkill?: string | null;
 }
 
 interface ExperienceItem {
@@ -20,11 +22,13 @@ interface ExperienceItem {
 
 export function ExperienceSection({
   hideBottomBorder = false,
+  selectedSkill = null,
 }: ExperienceSectionProps) {
   const { experience } = portfolioData;
   const items = experience.items as ExperienceItem[];
   const [previewItem, setPreviewItem] = useState<ExperienceItem | null>(null);
   const [thumbError, setThumbError] = useState(false);
+  const skillMatches = getSkillMatches(selectedSkill);
 
   useEffect(() => {
     if (!previewItem) return;
@@ -65,11 +69,24 @@ export function ExperienceSection({
             </div>
 
             <div className="lg:col-span-8 space-y-5">
-              {items.map((item) => (
+              {items.map((item) => {
+                const isSkillMatch = Boolean(
+                  skillMatches &&
+                    skillMatches.experienceRoles.includes(item.role)
+                );
+                const isDimmedBySkill = Boolean(skillMatches && !isSkillMatch);
+
+                return (
                 <article
                   key={item.role}
                   onPointerMove={handleSheenPointerMove}
-                  className="sheen-card rounded-lg border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] p-6 sm:p-7 transition-colors duration-200 hover:border-red-500/40"
+                  className={`sheen-card rounded-lg border p-6 sm:p-7 transition-[border-color,opacity] duration-200 ${
+                    isSkillMatch
+                      ? "border-red-600 dark:border-red-500 bg-white dark:bg-[#141418] ring-1 ring-red-500/40"
+                      : isDimmedBySkill
+                        ? "border-zinc-200 dark:border-zinc-800/70 bg-white dark:bg-[#111114] opacity-55 hover:opacity-100 hover:border-red-500/40"
+                        : "border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#111114] hover:border-red-500/40"
+                  }`}
                 >
                   <div className="grid grid-cols-1 gap-6 md:grid-cols-12 items-start">
                     <div className="md:col-span-8 flex items-start gap-4">
@@ -149,7 +166,8 @@ export function ExperienceSection({
                     )}
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           </div>
         </Reveal>
