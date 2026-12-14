@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { portfolioData } from "../data.js";
 import { handleSheenPointerMove } from "../lib/motion";
+import { acquireBodyScrollLock } from "../lib/modal";
 import { getSkillMatches } from "../lib/skillMapping";
 import { Reveal } from "./Reveal";
 
@@ -59,6 +60,8 @@ export function CertificationsSection({
     if (!activeCert) return;
     setImgError(false);
 
+    const releaseScrollLock = acquireBodyScrollLock();
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setActiveCert(null);
@@ -66,7 +69,10 @@ export function CertificationsSection({
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      releaseScrollLock();
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [activeCert]);
 
   return (
@@ -340,7 +346,7 @@ export function CertificationsSection({
                 {activeCert.fileUrl && (
                   <a
                     href={activeCert.fileUrl}
-                    download
+                    download={`Anthony_Joshua_${activeCert.issuer.replace(/[^a-z0-9]+/gi, "_")}_Certificate.${activeCert.fileType === "pdf" ? "pdf" : "jpg"}`}
                     className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-red-600 px-3.5 py-1.5 text-xs font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-red-500"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />

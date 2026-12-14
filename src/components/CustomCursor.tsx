@@ -160,10 +160,23 @@ export function CustomCursor() {
       document.documentElement.classList.remove("has-custom-cursor");
     };
 
+    const handlePointerCancel = () => {
+      setPressed(false);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        handleMouseLeave();
+      }
+    };
+
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerdown", handlePointerDown, { passive: true });
     window.addEventListener("pointerup", handlePointerUp, { passive: true });
+    window.addEventListener("pointercancel", handlePointerCancel, { passive: true });
     window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("blur", handleMouseLeave);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     document.documentElement.addEventListener("mouseleave", handleMouseLeave);
 
     return () => {
@@ -171,7 +184,10 @@ export function CustomCursor() {
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerCancel);
       window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("blur", handleMouseLeave);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       document.documentElement.removeEventListener(
         "mouseleave",
         handleMouseLeave

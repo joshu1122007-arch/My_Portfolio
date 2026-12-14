@@ -155,6 +155,7 @@ export function BeyondTheCodeSection() {
   const handleStagePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== "mouse") return;
     const rect = event.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
     const px = (event.clientX - rect.left) / rect.width;
     const py = (event.clientY - rect.top) / rect.height;
     setPointer({
@@ -251,6 +252,7 @@ export function BeyondTheCodeSection() {
                   data-viewfinder="true"
                   onPointerMove={handleStagePointerMove}
                   onPointerLeave={resetStagePointer}
+                  onPointerCancel={resetStagePointer}
                   className={`group relative h-52 sm:h-56 w-full overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-100/80 dark:bg-[#09090c] p-4 sm:p-5 select-none transition-[filter] duration-300 ${activeGradeInfo.canvasFilter}`}
                 >
                   {/* Color Grade Emulsion Wash */}
@@ -774,7 +776,7 @@ export function BeyondTheCodeSection() {
                     Areas of Creative Exploration
                   </p>
                   <span className="font-mono text-[11px] tabular-nums text-red-600 dark:text-red-500">
-                    {activeItem.index} / 0{explorations.length}
+                    {activeItem.index} / {String(explorations.length).padStart(2, "0")}
                   </span>
                 </div>
 

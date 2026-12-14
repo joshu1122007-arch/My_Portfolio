@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Cpu, Download, Expand, Eye, X } from "lucide-react";
 import { portfolioData } from "../data.js";
 import { handleSheenPointerMove } from "../lib/motion";
+import { acquireBodyScrollLock } from "../lib/modal";
 import { getSkillMatches } from "../lib/skillMapping";
 import { Reveal } from "./Reveal";
 
@@ -33,6 +34,8 @@ export function ExperienceSection({
   useEffect(() => {
     if (!previewItem) return;
 
+    const releaseScrollLock = acquireBodyScrollLock();
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setPreviewItem(null);
@@ -40,7 +43,10 @@ export function ExperienceSection({
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      releaseScrollLock();
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [previewItem]);
 
   return (
@@ -215,7 +221,7 @@ export function ExperienceSection({
               />
             </div>
 
-            <div className="flex items-center justify-between gap-4 border-t border-zinc-800 px-5 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800 px-5 py-3.5">
               <span className="font-mono text-[11px] text-zinc-400">
                 MIT Bengaluru · MAHE · IBM, Celonis &amp; 1M1B
               </span>

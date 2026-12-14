@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, Copy } from "lucide-react";
 import { portfolioData } from "../data.js";
 import {
@@ -17,12 +17,23 @@ interface AboutSectionProps {
 export function AboutSection({ standalone = false }: AboutSectionProps) {
   const { about } = portfolioData;
   const [copiedIntro, setCopiedIntro] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const handleCopyReferral = async () => {
     const ok = await copyTextToClipboard(buildReferralIntro());
     if (ok) {
       setCopiedIntro(true);
-      window.setTimeout(() => setCopiedIntro(false), 2200);
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(
+        () => setCopiedIntro(false),
+        2200
+      );
     }
   };
 

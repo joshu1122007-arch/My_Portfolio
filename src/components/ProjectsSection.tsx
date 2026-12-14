@@ -18,6 +18,7 @@ import {
   resetMagneticMove,
 } from "../lib/motion";
 import { handleRouteClick } from "../lib/router";
+import { acquireBodyScrollLock } from "../lib/modal";
 import { getSkillMatches } from "../lib/skillMapping";
 import { Reveal } from "./Reveal";
 
@@ -235,6 +236,8 @@ export function ProjectsSection({
   useEffect(() => {
     if (!gallery && !selectedProjectId) return;
 
+    const releaseScrollLock = acquireBodyScrollLock();
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         if (gallery) {
@@ -262,7 +265,10 @@ export function ProjectsSection({
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      releaseScrollLock();
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [gallery, selectedProjectId]);
 
   const handleLinkClick = (
@@ -331,7 +337,7 @@ export function ProjectsSection({
         {/* Interactive Category Filter Tabs */}
         <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
           <div
-            role="tablist"
+            role="group"
             aria-label="Filter projects by category"
             className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-100/80 dark:bg-[#111114] p-1"
           >
@@ -344,8 +350,7 @@ export function ProjectsSection({
                 <button
                   key={tab.id}
                   type="button"
-                  role="tab"
-                  aria-selected={isSelected}
+                  aria-pressed={isSelected}
                   onClick={() => setActiveFilter(tab.id)}
                   className={`inline-flex min-h-[34px] items-center gap-2 rounded-md px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
                     isSelected

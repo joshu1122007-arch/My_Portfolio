@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -72,25 +72,42 @@ export function ContactSection() {
   const [copiedLabel, setCopiedLabel] = useState<string | null>(null);
   const [copiedReferral, setCopiedReferral] = useState(false);
   const [savedVCard, setSavedVCard] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+  const referralTimerRef = useRef<number | null>(null);
+  const vcardTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      if (referralTimerRef.current) window.clearTimeout(referralTimerRef.current);
+      if (vcardTimerRef.current) window.clearTimeout(vcardTimerRef.current);
+    };
+  }, []);
 
   const handleCopyReferral = async () => {
     const ok = await copyTextToClipboard(buildReferralIntro());
     if (ok) {
       setCopiedReferral(true);
-      window.setTimeout(() => setCopiedReferral(false), 2200);
+      if (referralTimerRef.current) window.clearTimeout(referralTimerRef.current);
+      referralTimerRef.current = window.setTimeout(
+        () => setCopiedReferral(false),
+        2200
+      );
     }
   };
 
   const handleDownloadVCard = () => {
     downloadAnthonyVCard();
     setSavedVCard(true);
-    window.setTimeout(() => setSavedVCard(false), 2200);
+    if (vcardTimerRef.current) window.clearTimeout(vcardTimerRef.current);
+    vcardTimerRef.current = window.setTimeout(() => setSavedVCard(false), 2200);
   };
 
   const applyInquiryPreset = (preset: (typeof INQUIRY_PRESETS)[number]) => {
     setSelectedPreset(preset.id);
     setSubject(preset.subject);
     setMessage(preset.message);
+    if (mailtoHref) setMailtoHref(null);
     if (errorMessage) setErrorMessage(null);
   };
 
@@ -132,14 +149,13 @@ export function ContactSection() {
   };
 
   const handleCopy = async (label: string, text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
       setCopiedLabel(label);
-      window.setTimeout(() => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => {
         setCopiedLabel((prev) => (prev === label ? null : prev));
       }, 2000);
-    } catch {
-      // Clipboard API unavailable
     }
   };
 
@@ -398,6 +414,7 @@ export function ContactSection() {
                       value={name}
                       onChange={(e) => {
                         setName(e.target.value);
+                        if (mailtoHref) setMailtoHref(null);
                         if (errorMessage) setErrorMessage(null);
                       }}
                       placeholder="Your name"
@@ -420,6 +437,7 @@ export function ContactSection() {
                       value={senderEmail}
                       onChange={(e) => {
                         setSenderEmail(e.target.value);
+                        if (mailtoHref) setMailtoHref(null);
                         if (errorMessage) setErrorMessage(null);
                       }}
                       placeholder="you@example.com"
@@ -439,7 +457,10 @@ export function ContactSection() {
                       name="subject"
                       type="text"
                       value={subject}
-                      onChange={(e) => setSubject(e.target.value)}
+                      onChange={(e) => {
+                        setSubject(e.target.value);
+                        if (mailtoHref) setMailtoHref(null);
+                      }}
                       placeholder="Internship / Collaboration"
                       className="mt-1 block w-full rounded-md border border-zinc-300 dark:border-zinc-800 bg-zinc-50 dark:bg-[#08080a] px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30"
                     />
@@ -460,6 +481,7 @@ export function ContactSection() {
                       value={message}
                       onChange={(e) => {
                         setMessage(e.target.value);
+                        if (mailtoHref) setMailtoHref(null);
                         if (errorMessage) setErrorMessage(null);
                       }}
                       placeholder="Write your message..."

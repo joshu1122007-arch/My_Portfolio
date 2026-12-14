@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { portfolioData } from "../data.js";
+import { acquireBodyScrollLock } from "../lib/modal";
 import { buildReferralIntro, copyTextToClipboard } from "../lib/referralIntro";
 import { navigateTo, type RoutePath } from "../lib/router";
 import { downloadAnthonyVCard } from "../lib/vcard";
@@ -263,11 +264,16 @@ export function CommandPalette({
       return;
     }
 
+    const releaseScrollLock = acquireBodyScrollLock();
+
     const focusTimer = window.setTimeout(() => {
       inputRef.current?.focus();
     }, 10);
 
-    return () => window.clearTimeout(focusTimer);
+    return () => {
+      releaseScrollLock();
+      window.clearTimeout(focusTimer);
+    };
   }, [open]);
 
   useEffect(() => {

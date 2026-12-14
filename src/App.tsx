@@ -72,6 +72,11 @@ export default function App() {
   }, [route]);
 
   useEffect(() => {
+    setPaletteOpen(false);
+    setResumeOpen(false);
+  }, [route]);
+
+  useEffect(() => {
     const container = mainRef.current;
     if (!container) return;
 
@@ -104,12 +109,12 @@ export default function App() {
           }
         }
       },
-      { threshold: 0.08, rootMargin: "0px 0px -32px 0px" }
+      { threshold: 0.01, rootMargin: "0px 0px -12px 0px" }
     );
 
     const observeTarget = (el: HTMLElement) => {
       if (el.dataset.revealed === "true") return;
-      if (el.getBoundingClientRect().top <= window.innerHeight * 0.96) {
+      if (el.getBoundingClientRect().top <= window.innerHeight) {
         el.dataset.revealed = "true";
       } else {
         observer.observe(el);
@@ -143,6 +148,7 @@ export default function App() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
+        setResumeOpen(false);
         setPaletteOpen((prev) => !prev);
         return;
       }
@@ -151,7 +157,16 @@ export default function App() {
         event.defaultPrevented ||
         event.metaKey ||
         event.ctrlKey ||
-        event.altKey
+        event.altKey ||
+        event.repeat
+      ) {
+        return;
+      }
+
+      if (
+        paletteOpen ||
+        resumeOpen ||
+        document.querySelector('[role="dialog"][aria-modal="true"]') !== null
       ) {
         return;
       }
@@ -173,14 +188,14 @@ export default function App() {
         navigateTo("/");
       } else if (key === "c") {
         navigateTo("/contact");
-      } else if (key === "n" && !event.repeat) {
+      } else if (key === "n") {
         setTheme((prev) => (prev === "dark" ? "light" : "dark"));
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [paletteOpen, resumeOpen]);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));

@@ -29,7 +29,9 @@ export function Navbar({
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
   useEffect(() => {
+    let active = true;
     const updateIndicator = () => {
+      if (!active) return;
       const target = hoveredRoute ?? currentRoute;
       const el = linkRefs.current[target];
       if (!el || el.offsetWidth === 0) {
@@ -45,7 +47,19 @@ export function Navbar({
 
     updateIndicator();
     window.addEventListener("resize", updateIndicator, { passive: true });
-    return () => window.removeEventListener("resize", updateIndicator);
+    document.fonts?.ready?.then(updateIndicator).catch(() => {});
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined" && navRef.current) {
+      resizeObserver = new ResizeObserver(updateIndicator);
+      resizeObserver.observe(navRef.current);
+    }
+
+    return () => {
+      active = false;
+      window.removeEventListener("resize", updateIndicator);
+      resizeObserver?.disconnect();
+    };
   }, [currentRoute, hoveredRoute]);
 
   useEffect(() => {

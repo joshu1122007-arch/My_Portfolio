@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Download, ExternalLink, FileText, X } from "lucide-react";
 import { portfolioData } from "../data.js";
+import { acquireBodyScrollLock } from "../lib/modal";
+import { copyTextToClipboard } from "../lib/referralIntro";
 
 interface ResumeModalProps {
   open: boolean;
@@ -9,9 +11,18 @@ interface ResumeModalProps {
 
 export function ResumeModal({ open, onClose }: ResumeModalProps) {
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
+
+    const releaseScrollLock = acquireBodyScrollLock();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -20,7 +31,10 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      releaseScrollLock();
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -63,12 +77,11 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
   };
 
   const handleCopyText = async () => {
-    try {
-      await navigator.clipboard.writeText(buildPlainText());
+    const ok = await copyTextToClipboard(buildPlainText());
+    if (ok) {
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard API unavailable
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
     }
   };
 
@@ -104,7 +117,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleCopyText}

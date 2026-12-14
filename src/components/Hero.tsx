@@ -89,6 +89,7 @@ export function Hero({ onOpenResume }: HeroProps) {
   const handlePortraitMove = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== "mouse") return;
     const rect = event.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
     const px = (event.clientX - rect.left) / rect.width;
     const py = (event.clientY - rect.top) / rect.height;
     setTilt({
@@ -148,15 +149,15 @@ export function Hero({ onOpenResume }: HeroProps) {
 
         {/* Bold condensed crimson masthead with subtle depth parallax */}
         <div
-          className="pt-5 sm:pt-6 will-change-transform hero-stagger"
+          className="pt-5 sm:pt-6 will-change-transform"
           style={{
             transform: `translate3d(0, ${scrollOffset * 0.05}px, 0)`,
-            animationDelay: "40ms",
           }}
         >
           <p
             aria-hidden="true"
-            className="font-display text-[clamp(3.75rem,14vw,10.5rem)] font-bold uppercase leading-[0.84] tracking-tight text-center select-none bg-gradient-to-b from-red-600 via-red-600 to-red-900/35 dark:from-red-600 dark:via-red-600 dark:to-red-950/40 bg-clip-text text-transparent"
+            style={{ animationDelay: "40ms" }}
+            className="hero-stagger font-display text-[clamp(3.75rem,14vw,10.5rem)] font-bold uppercase leading-[0.84] tracking-tight text-center select-none bg-gradient-to-b from-red-600 via-red-600 to-red-900/35 dark:from-red-600 dark:via-red-600 dark:to-red-950/40 bg-clip-text text-transparent"
           >
             {hero.masthead}
           </p>
@@ -258,6 +259,7 @@ export function Hero({ onOpenResume }: HeroProps) {
             <div
               onPointerMove={handlePortraitMove}
               onPointerLeave={resetPortraitTilt}
+              onPointerCancel={resetPortraitTilt}
               style={{
                 transform: `perspective(920px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
               }}

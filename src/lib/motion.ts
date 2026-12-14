@@ -1,15 +1,8 @@
 import type { PointerEvent } from "react";
 
-let cachedReducedMotion: boolean | null = null;
-
 function prefersReduced(): boolean {
   if (typeof window === "undefined") return true;
-  if (cachedReducedMotion === null) {
-    cachedReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-  }
-  return cachedReducedMotion;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /**
@@ -35,6 +28,7 @@ export function handleMagneticMove(
 ) {
   if (event.pointerType !== "mouse" || prefersReduced()) return;
   const rect = event.currentTarget.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
   const relX = (event.clientX - rect.left) / rect.width - 0.5;
   const relY = (event.clientY - rect.top) / rect.height - 0.5;
   event.currentTarget.style.transform = `translate3d(${(
