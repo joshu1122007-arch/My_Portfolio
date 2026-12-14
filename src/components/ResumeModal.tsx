@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Copy, Download, FileText, X } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, FileText, X } from "lucide-react";
 import { portfolioData } from "../data.js";
 
 interface ResumeModalProps {
@@ -52,6 +52,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
       "",
       "SKILLS",
       ...skills.groups.map((g) => `- ${g.category}: ${g.items.join(", ")}`),
+      "- Creative Exploration: Cinematography, photography, film direction, composition, camera angles, foreground/middle-ground/background layering, camera operation and motion, visual storytelling, post-production and film direction",
       "",
       "CERTIFICATIONS",
       ...certifications.items.map(
@@ -124,6 +125,16 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
                 </>
               )}
             </button>
+
+            <a
+              href={hero.resumeCta.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#08080a] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-zinc-800 dark:text-zinc-200 whitespace-nowrap shrink-0 transition-colors hover:border-red-500/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+            >
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Open PDF</span>
+            </a>
 
             <a
               href={hero.resumeCta.href}
@@ -243,6 +254,14 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
                     </dd>
                   </div>
                 ))}
+                <div>
+                  <dt className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    Creative Exploration
+                  </dt>
+                  <dd className="text-xs text-zinc-800 dark:text-zinc-200">
+                    Cinematography · Photography · Visual Storytelling · Film Direction
+                  </dd>
+                </div>
               </dl>
             </div>
 

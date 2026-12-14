@@ -8,6 +8,7 @@ import {
   Mail,
   Phone,
   Send,
+  UserPlus,
 } from "lucide-react";
 import { portfolioData } from "../data.js";
 import {
@@ -15,6 +16,8 @@ import {
   handleSheenPointerMove,
   resetMagneticMove,
 } from "../lib/motion";
+import { buildReferralIntro, copyTextToClipboard } from "../lib/referralIntro";
+import { downloadAnthonyVCard } from "../lib/vcard";
 import { Reveal } from "./Reveal";
 
 type InquiryPresetId = "internship" | "collab" | "hackathon" | "general";
@@ -67,6 +70,22 @@ export function ContactSection() {
   const [mailtoHref, setMailtoHref] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedLabel, setCopiedLabel] = useState<string | null>(null);
+  const [copiedReferral, setCopiedReferral] = useState(false);
+  const [savedVCard, setSavedVCard] = useState(false);
+
+  const handleCopyReferral = async () => {
+    const ok = await copyTextToClipboard(buildReferralIntro());
+    if (ok) {
+      setCopiedReferral(true);
+      window.setTimeout(() => setCopiedReferral(false), 2200);
+    }
+  };
+
+  const handleDownloadVCard = () => {
+    downloadAnthonyVCard();
+    setSavedVCard(true);
+    window.setTimeout(() => setSavedVCard(false), 2200);
+  };
 
   const applyInquiryPreset = (preset: (typeof INQUIRY_PRESETS)[number]) => {
     setSelectedPreset(preset.id);
@@ -188,15 +207,67 @@ export function ContactSection() {
                 </p>
               </div>
 
-              <a
-                href={`mailto:${contact.email}`}
-                className="group mt-8 inline-flex items-center gap-3 font-mono text-xs uppercase tracking-wider text-red-600 dark:text-red-500 transition-colors hover:text-red-500 dark:hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm"
-              >
-                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-red-600/60 dark:border-red-500/60 transition-transform duration-150 group-hover:translate-x-0.5">
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
-                <span>Open to Internships &amp; Projects</span>
-              </a>
+              <div className="mt-8 space-y-4">
+                <a
+                  href={`mailto:${contact.email}`}
+                  className="group inline-flex items-center gap-3 font-mono text-xs uppercase tracking-wider text-red-600 dark:text-red-500 transition-colors hover:text-red-500 dark:hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm"
+                >
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-red-600/60 dark:border-red-500/60 transition-transform duration-150 group-hover:translate-x-0.5">
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <span>Open to Internships &amp; Projects</span>
+                </a>
+
+                <div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleDownloadVCard}
+                      className="inline-flex min-h-[38px] items-center gap-2 rounded-md border border-red-600/50 dark:border-red-500/50 bg-red-600/10 px-3.5 py-2 font-mono text-[11px] uppercase tracking-wider text-red-700 dark:text-red-400 whitespace-nowrap shrink-0 transition-colors hover:bg-red-600 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                    >
+                      {savedVCard ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Saved .vcf</span>
+                        </>
+                      ) : (
+                        <>
+                          <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Save Contact (.vcf)</span>
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleCopyReferral}
+                      className="inline-flex min-h-[38px] items-center gap-2 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#111114] px-3.5 py-2 font-mono text-[11px] uppercase tracking-wider text-zinc-800 dark:text-zinc-200 whitespace-nowrap shrink-0 transition-colors hover:border-red-500/60 hover:text-red-600 dark:hover:text-red-400 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                    >
+                      {copiedReferral ? (
+                        <>
+                          <Check
+                            className="h-3.5 w-3.5 text-red-600 dark:text-red-400"
+                            aria-hidden="true"
+                          />
+                          <span>Copied Referral Intro</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Copy Intro for Referrals</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <p className="mt-1.5 font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
+                    {savedVCard
+                      ? "Anthony_Joshua_L.vcf downloaded for your address book."
+                      : copiedReferral
+                        ? "3-line summary + links copied to clipboard."
+                        : "Save .vcf contact card or copy a crisp 3-line referral intro."}
+                  </p>
+                </div>
+              </div>
             </div>
 
             {/* Middle column: Circular crimson-ringed icon links */}

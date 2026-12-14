@@ -1,10 +1,12 @@
-import { ArrowRight } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Check, Copy } from "lucide-react";
 import { portfolioData } from "../data.js";
 import {
   handleMagneticMove,
   handleSheenPointerMove,
   resetMagneticMove,
 } from "../lib/motion";
+import { buildReferralIntro, copyTextToClipboard } from "../lib/referralIntro";
 import { handleRouteClick } from "../lib/router";
 import { Reveal } from "./Reveal";
 
@@ -14,6 +16,15 @@ interface AboutSectionProps {
 
 export function AboutSection({ standalone = false }: AboutSectionProps) {
   const { about } = portfolioData;
+  const [copiedIntro, setCopiedIntro] = useState(false);
+
+  const handleCopyReferral = async () => {
+    const ok = await copyTextToClipboard(buildReferralIntro());
+    if (ok) {
+      setCopiedIntro(true);
+      window.setTimeout(() => setCopiedIntro(false), 2200);
+    }
+  };
 
   return (
     <section
@@ -34,16 +45,40 @@ export function AboutSection({ standalone = false }: AboutSectionProps) {
                   <p className="font-mono text-xs uppercase tracking-widest text-red-600 dark:text-red-500">
                     01. {about.heading}
                   </p>
-                  {!standalone && (
-                    <a
-                      href="/about"
-                      onClick={handleRouteClick("/about")}
-                      className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-zinc-600 dark:text-zinc-400 whitespace-nowrap shrink-0 transition-colors hover:text-red-600 dark:hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm"
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={handleCopyReferral}
+                      title="Copy a crisp 3-line summary + links for referrals"
+                      className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#08080a] px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-zinc-700 dark:text-zinc-300 whitespace-nowrap shrink-0 transition-colors hover:border-red-500/50 hover:text-red-600 dark:hover:text-red-400 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                     >
-                      <span>Open About Page</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  )}
+                      {copiedIntro ? (
+                        <>
+                          <Check
+                            className="h-3.5 w-3.5 text-red-600 dark:text-red-400"
+                            aria-hidden="true"
+                          />
+                          <span>Copied Intro</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Copy Intro for Referrals</span>
+                        </>
+                      )}
+                    </button>
+
+                    {!standalone && (
+                      <a
+                        href="/about"
+                        onClick={handleRouteClick("/about")}
+                        className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-zinc-600 dark:text-zinc-400 whitespace-nowrap shrink-0 transition-colors hover:text-red-600 dark:hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm"
+                      >
+                        <span>Open About Page</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
                 </div>
                 <h2
                   id="about-heading"

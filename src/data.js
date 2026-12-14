@@ -25,7 +25,10 @@ export const portfolioData = {
       "Computer Science Engineering student specializing in AI and ML, with a strong interest in software development and problem-solving. Seeking internship and entry-level opportunities in software engineering and AI/ML.",
     primaryCta: { label: "View Projects", href: "/projects" },
     secondaryCta: { label: "Contact Me", href: "/contact" },
-    resumeCta: { label: "Download Resume", href: "/resume.pdf" },
+    resumeCta: {
+      label: "Download Resume",
+      href: "/assets/aistudio/Anthony_Joshua_L_Updated_Resume_e58ca184.pdf",
+    },
     highlights: [
       { value: "2029", label: "Expected B.Tech", href: "/education" },
       { value: "36 hrs", label: "HackVerse Prototype", href: "/about" },

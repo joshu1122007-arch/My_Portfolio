@@ -20,6 +20,7 @@ import { PageHeader } from "./components/PageHeader";
 import { ProjectsSection } from "./components/ProjectsSection";
 import { ResumeModal } from "./components/ResumeModal";
 import { ScrollToTopRing } from "./components/ScrollToTopRing";
+import { SectionChapterRail } from "./components/SectionChapterRail";
 import { SkillsSection } from "./components/SkillsSection";
 import { navigateTo, type RoutePath, useRoute } from "./lib/router";
 
@@ -317,6 +318,7 @@ export default function App() {
 
       <Footer />
 
+      {route === "/" && <SectionChapterRail />}
       <ScrollToTopRing />
 
       <CommandPalette

@@ -4,6 +4,7 @@ import {
   Award,
   Code2,
   Compass,
+  Copy,
   Download,
   FileText,
   Github,
@@ -12,10 +13,13 @@ import {
   Moon,
   Search,
   Sun,
+  UserPlus,
   X,
 } from "lucide-react";
 import { portfolioData } from "../data.js";
+import { buildReferralIntro, copyTextToClipboard } from "../lib/referralIntro";
 import { navigateTo, type RoutePath } from "../lib/router";
+import { downloadAnthonyVCard } from "../lib/vcard";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -171,6 +175,30 @@ export function CommandPalette({
         },
       },
       {
+        id: "act-save-vcard",
+        group: "Actions",
+        label: "Save Contact Card (.vcf)",
+        hint: "Download vCard for phone or address book",
+        keywords: "vcard vcf save contact phone address book",
+        icon: UserPlus,
+        run: () => {
+          downloadAnthonyVCard();
+          onClose();
+        },
+      },
+      {
+        id: "act-copy-referral",
+        group: "Actions",
+        label: "Copy Intro for Referrals",
+        hint: "3-line bio, builds & links",
+        keywords: "copy intro referral summary bio share",
+        icon: Copy,
+        run: () => {
+          void copyTextToClipboard(buildReferralIntro());
+          onClose();
+        },
+      },
+      {
         id: "act-copy-email",
         group: "Actions",
         label: "Copy Email Address",
@@ -178,7 +206,7 @@ export function CommandPalette({
         keywords: "copy email mail joshu1122007",
         icon: Mail,
         run: () => {
-          navigator.clipboard?.writeText(portfolioData.contact.email);
+          void copyTextToClipboard(portfolioData.contact.email);
           onClose();
         },
       },
